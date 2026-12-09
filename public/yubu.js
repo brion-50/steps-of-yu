@@ -230,6 +230,7 @@ function openMenu(){let d=$('#yubu-menu');if(!d){d=document.createElement('dialo
    <p class="note">Show or hide each slide, change its photo, and how much the water ripples over it.</p>
    <div class="slides">${SLIDES.map(s=>{const c=slideCfg(s.id,s);return `<fieldset data-sid="${s.id}"><legend><label class="chk"><input type="checkbox" data-k="on" ${c.on?'checked':''}> ${esc(s.label)}</label></legend>
      ${s.fixedImg?'':`<label>Key photo<select data-k="img">${PHOTOS.map(p=>opt(p,c.img,p)).join('')}</select></label>`}
+     ${s.id==='behind'?`<label>Gallery photos, in order (names separated by commas)<input type="text" data-k="gallery" value="${esc((c.gallery||['process','pigment','perf-wide','glyph','lumen','perf-bloom']).join(', '))}"></label><p class="note">Choose from: ${PHOTOS.join(', ')}</p>`:''}
      ${s.noWater?'':`<label>Ripple<span class="row"><input type="range" data-k="amp" min="0" max="2.5" step=".05" value="${c.amp}"><output>${(+c.amp).toFixed(2)}</output></span></label>
      <label>Brightness<span class="row"><input type="range" data-k="dim" min=".3" max="1.4" step=".02" value="${c.dim}"><output>${(+c.dim).toFixed(2)}</output></span></label>`}</fieldset>`}).join('')}</div>
    <h3>Pictogram animation</h3>
@@ -253,6 +254,7 @@ function openMenu(){let d=$('#yubu-menu');if(!d){d=document.createElement('dialo
   const f=$('form',d),rebuild=()=>{Store.save();applyVars();window.build&&build()};
   f.addEventListener('input',e=>{const t=e.target;
     if(t.dataset.k){const sid=t.closest('fieldset').dataset.sid;C.slides[sid]=C.slides[sid]||{};
+      if(t.dataset.k==='gallery'){const g=t.value.split(/[\s,]+/).filter(x=>PHOTOS.includes(x));if(!g.length)return;C.slides[sid].gallery=g;return rebuild()}
       C.slides[sid][t.dataset.k]=t.type==='checkbox'?t.checked:t.type==='range'?+t.value:t.value;
       if(t.type==='range'){t.nextElementSibling.value=(+t.value).toFixed(2);Store.save();return}
       return rebuild()}

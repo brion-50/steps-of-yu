@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Steps of Yu · 禹步</title>
-<meta name="claude:search" content="Project page for Steps of Yu (禹步), a ritual performance-installation for cello, voice, body, live water-painting and four-channel sound by Fili 周 Gibbons. It opens on a portrait with a moving brush pictogram, then the artist's water films ripple behind a short introduction, the film, a letter, the Luoshu nine-square ritual floor, a behind-the-scenes gallery and technical details. A small nine-square map in the corner traces the walk as you read.">
+<meta name="claude:search" content="Project page for Steps of Yu (禹步), a ritual performance-installation for cello, voice, body, live water-painting and four-channel sound by Fili 周 Gibbons. It opens on a portrait with a moving brush pictogram, then the artist's water films ripple behind a short introduction, a full-screen film, a letter, a brush pictogram that changes as you scroll, the Luoshu nine-square ritual floor, a behind-the-scenes photo gallery and technical details. A small nine-square map in the corner traces the walk as you read.">
+<meta name="theme-color" content="#f2efe9" id="tc">
 <meta name="robots" content="noai, noimageai"><meta name="tdm-reservation" content="1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;500&family=IBM+Plex+Mono&family=Noto+Serif+TC:wght@300;600&display=swap" rel="stylesheet">
@@ -14,8 +15,9 @@
 /* VOICE cinematic and calm, a film title sequence. IDEA the flood myth: one body of water that rises, then is led into channels.
    PICTURE the portrait with a living pictogram, then the water-paintings alive in one tiny shader; scroll is the water level.
    COLOUR white paper at the door, then night water, white type, one pale teal. TYPE Instrument Serif + Inter, Plex Mono for measures.
-   LAYOUT full screens; three pinned scenes (pictogram, the square, behind the scenes); a quiet colophon. */
+   LAYOUT full screens that scroll freely; a full-screen film; a gallery with one text box; a quiet colophon. */
 :root{--ink:#f3f0ea;--dim:#b9b4aa;--teal:#9fd3c7;--paper:#f2efe9;--paper-ink:#1d2433}
+html{background:#070808}html.paper-top{background:#f2efe9}
 body{background:#070808;color:var(--ink);font:300 17px/1.6 Inter,system-ui,sans-serif}
 .zh{font-family:"Noto Serif TC",serif}.mono{font:400 12.5px/1.45 "IBM Plex Mono",monospace;letter-spacing:.02em}
 .hollow{font-family:var(--zh-big);color:transparent;-webkit-text-stroke:1px var(--teal);font-weight:300}
@@ -58,7 +60,7 @@ main{position:relative;z-index:1}
 
 <style>
 /* intro + film */
-.intro .grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(24px,4.5vw,72px);align-items:center;max-width:1320px;margin:0 auto;width:100%}
+.intro .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4.5vw,72px);align-items:center;max-width:1320px;margin:0 auto;width:100%}
 .intro h2{font:400 clamp(40px,5vw,72px)/.95 "Instrument Serif",serif;margin:.1em 0 .35em}
 .intro .kick{color:var(--teal);letter-spacing:.4em;font-size:15px}
 .intro .lede{font-size:clamp(17px,1.4vw,19px);max-width:34rem;margin:0 0 1.4em}
@@ -66,8 +68,17 @@ main{position:relative;z-index:1}
 .over li{counter-increment:o;border-top:1px solid #ffffff2e;padding-top:10px}
 .over li::before{content:counter(o);font:400 12px "IBM Plex Mono",monospace;color:var(--teal);margin-right:8px}
 .over b{font-weight:500}.over span{display:block;color:var(--dim);font-size:14.5px}
-.intro figcaption{margin-top:12px;color:var(--dim);font-size:14px}
-@media(max-width:900px){.intro .grid{grid-template-columns:minmax(0,1fr)}.intro .ifilm{order:-1}}
+.over{align-self:center}
+@media(max-width:900px){.intro .grid{grid-template-columns:minmax(0,1fr)}}
+/* the film, filling the screen */
+.filmfull{position:relative;height:100svh;min-height:420px}
+.filmfull .film{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border:0;padding:0;background:#000}
+.filmfull .film .ph{position:absolute;inset:0}
+.filmfull .film .play{inset:50% auto auto 50%;transform:translate(-50%,-50%);flex-direction:column;gap:16px;font-size:17px;text-shadow:0 1px 18px #000}
+.filmfull .film .play i{width:88px;height:88px}
+.filmfull .film .play i::after{border-left-width:20px;border-block-width:12px;margin-left:6px}
+.filmfull .fcap{position:absolute;left:max(6vw,18px);bottom:max(5svh,20px);margin:0;color:#ffffffc0;font-size:14px;z-index:2;pointer-events:none;text-shadow:0 1px 12px #000}
+body.editing .filmfull .fcap{pointer-events:auto}
 /* letter */
 .line{font:400 clamp(30px,4.2vw,58px)/1.12 "Instrument Serif",serif;max-width:19ch;margin:0 0 .35em;text-wrap:balance;text-shadow:0 2px 30px #0008}
 .line.r{margin-left:auto;text-align:right}
@@ -82,11 +93,10 @@ main{position:relative;z-index:1}
 </style>
 
 <style>
-/* pinned scenes */
-.pin{position:relative}
-.pin>.stage{position:sticky;top:0;height:100svh;overflow:hidden}
+/* scenes that animate as they pass, without holding the scroll */
+.scene>.stage{position:relative;min-height:100svh}
 /* pictogram on scroll */
-.river .stage{display:grid;place-items:center}
+.river .stage{display:grid;place-items:center;padding:14svh 0}
 .river canvas{width:min(72vw,74svh);aspect-ratio:1}
 .river .cap{position:absolute;left:max(6vw,18px);right:max(6vw,18px);bottom:12svh;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 .river .cap p{font:400 clamp(22px,2.6vw,34px)/1.15 "Instrument Serif",serif;margin:0;opacity:.12;transition:opacity .8s}
@@ -95,7 +105,7 @@ main{position:relative;z-index:1}
 .river .side b{display:block;color:var(--ink);font:400 clamp(28px,3vw,40px)/1 "Instrument Serif",serif;margin-bottom:.3em}
 @media(max-width:700px){.river .cap{grid-template-columns:minmax(0,1fr);gap:6px;bottom:9svh}.river .side{top:9svh}}
 /* the square */
-.square .stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:center;padding:0 max(6vw,18px)}
+.square .stage{padding:12svh max(6vw,18px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:center}
 .square .board{position:relative;width:min(100%,78svh);aspect-ratio:1;justify-self:center}
 .square .board canvas{position:absolute;inset:0;width:100%;height:100%}
 .square h2{font:400 clamp(36px,4.4vw,60px)/1 "Instrument Serif",serif;margin:0 0 .5em}
@@ -106,23 +116,20 @@ main{position:relative;z-index:1}
 </style>
 
 <style>
-/* behind the scenes: a sideways run of glass panels */
-.behind .stage{display:flex;flex-direction:column;justify-content:center}
-.behind .head{padding:0 max(6vw,18px) 18px;display:flex;justify-content:space-between;align-items:end;gap:20px}
-.behind .head h2{font:400 clamp(34px,4vw,56px)/1 "Instrument Serif",serif;margin:0}
-.behind .head p{margin:0;color:var(--dim);max-width:26rem;font-size:15px}
-.track{display:flex;gap:clamp(16px,2.4vw,32px);padding:10px max(6vw,18px);width:max-content;will-change:transform;align-items:stretch}
-.glass{position:relative;flex:none;width:min(78vw,430px);height:min(64svh,560px);padding:16px;display:flex;flex-direction:column;gap:12px;
-  background:linear-gradient(140deg,#ffffff1c,#ffffff06 60%);border:1px solid #ffffff3a;backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25)}
-.glass.wide{width:min(86vw,720px)}
-.glass .ph{flex:1;min-height:0;border:1px solid #ffffff30}
-.glass .ph.circle{flex:none;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;align-self:center;max-height:60%;width:auto}
-.glass h3{margin:0;font-weight:500;font-size:17px}
-.glass p{margin:0;font-size:14.5px;color:#dcd8d0}
-.glass .mono{color:var(--teal);display:flex;justify-content:space-between}
-.glass::after{content:"";position:absolute;top:-1px;right:-1px;width:22px;height:22px;border-top:2px solid var(--teal);border-right:2px solid var(--teal)}
-.glass svg{flex:1;min-height:0;width:100%}
-.glass svg text{font:400 10.5px "IBM Plex Mono",monospace;fill:#e8e4dc}
+/* behind the scenes: a gallery, and one text box beside it */
+.behind{padding:14svh max(6vw,18px)}
+.bgrid{max-width:1320px;margin:0 auto;width:100%;display:grid;grid-template-columns:minmax(0,22rem) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.btext{padding:clamp(20px,2.4vw,30px);background:linear-gradient(140deg,#ffffff17,#ffffff05 60%);border:1px solid #ffffff30;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.btext h2{font:400 clamp(32px,3.4vw,48px)/1 "Instrument Serif",serif;margin:0 0 .5em}
+.btext p{margin:0 0 .9em;font-size:15.5px;color:#e2ded6}.btext p:last-child{margin:0}
+.gal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:clamp(90px,10.5vw,170px);gap:clamp(6px,.8vw,12px)}
+.gal .ph{grid-column:span 2;grid-row:span 2}
+.gal .ph:nth-child(1){grid-column:span 4;grid-row:span 3}
+.gal .ph:nth-child(2){grid-column:span 2;grid-row:span 3}
+.gal .ph:nth-child(3),.gal .ph:nth-child(4),.gal .ph:nth-child(5){grid-column:span 2;grid-row:span 2}
+.gal .ph:nth-child(6){grid-column:span 6;grid-row:span 3}
+@media(max-width:900px){.bgrid{grid-template-columns:minmax(0,1fr)}.gal{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:38vw}
+  .gal .ph,.gal .ph:nth-child(n){grid-column:span 1;grid-row:span 1}.gal .ph:nth-child(1),.gal .ph:nth-child(6){grid-column:span 2;grid-row:span 1}}
 </style>
 
 <style>
@@ -146,7 +153,8 @@ main{position:relative;z-index:1}
 window.SLIDES=[
  {id:'hero',label:'Opening: portrait',img:'portrait-clean',fixedImg:true,noWater:true},
  {id:'opening',label:'Water title (earlier first page)',img:'lumen',amp:1,dim:.7},
- {id:'intro',label:'Introduction + film',img:'perf-bloom',amp:.45,dim:.5},
+ {id:'intro',label:'Introduction',img:'perf-bloom',amp:.45,dim:.36},
+ {id:'film',label:'Film (full screen)',img:'perf-bloom',amp:.15,dim:.35},
  {id:'letter',label:'Letter',img:'pigment',amp:1,dim:.62},
  {id:'river',label:'Pictogram on scroll',img:'glyph',amp:.35,dim:.42},
  {id:'s0',label:'Water',img:'pigment',amp:1.2,dim:.62},
@@ -170,15 +178,16 @@ const R={
    return `<section class="screen intro" data-slide="intro" data-tex="${tex('intro')}"><div class="grid">
    <div class="itext rv"><div class="kick zh">禹步 · Les Pas de Yu</div>${E('h2','intro.title','Steps of Yu')}
    ${E('p','intro.lede','A slow, immersive performance for cello, voice and body. Water-paintings made live on glass flow over the floor and the performer, inside a square of light, while sound moves around the audience. Loosely inspired by the flood myths of early China and the Luoshu, the nine-square diagram, it unfolds as a sequence of steps based on ritual walking.','lede')}
-   <ol class="over">${O.map((o,i)=>`<li>${E('b','intro.o'+i+'k',o[0])}${E('span','intro.o'+i+'v',o[1])}</li>`).join('')}</ol></div>
-   <figure class="ifilm rv" style="margin:0">${film(tex('intro'),tx('intro.watch','Watch the performance extract'))}${E('figcaption','intro.cap','Live performance extract, OBORO 2024. Water-paintings by Paloma Dawkins.')}</figure></div></section>`},
+   </div><ol class="over rv">${O.map((o,i)=>`<li>${E('b','intro.o'+i+'k',o[0])}${E('span','intro.o'+i+'v',o[1])}</li>`).join('')}</ol>
+   </div></section>`},
+ film:()=>`<section class="filmfull" data-slide="film" data-tex="${tex('film')}">${film(tex('film'),tx('intro.watch','Watch the performance extract'))}${E('p','intro.cap','Live performance extract, OBORO 2024. Water-paintings by Paloma Dawkins.','fcap')}</section>`,
  letter:()=>`<section class="screen" data-slide="letter" data-tex="${tex('letter')}">${T.letter.map((l,i)=>E('p','letter.'+i,l,'line rv '+(i%3===2?'r':''))).join('')}</section>`,
- river:()=>`<section class="pin river" data-slide="river" data-tex="${tex('river')}" style="height:300svh"><div class="stage">
-   <div class="side">${E('b','river.t','Pictograms')}${E('span','river.d','Brushed by hand, drawing on the oldest forms of Chinese writing. Scroll to move the water.')}</div>
+ river:()=>`<section class="scene river" data-slide="river" data-tex="${tex('river')}"><div class="stage">
+   <div class="side">${E('b','river.t','Pictograms')}${E('span','river.d','Brushed by hand, drawing on the oldest forms of Chinese writing.')}</div>
    <canvas id="rg" aria-hidden="true"></canvas>
    <div class="cap">${E('p','river.c0','the waters rise')}${E('p','river.c1','many hands dig channels')}${E('p','river.c2','the river finds its way home')}</div></div></section>`,
  step:(i,id)=>{const s=T.steps[i],r=i%2;return `<section class="screen" data-slide="${id}" data-tex="${tex(id)}"><div class="step rv ${r?'r':''}"><div class="ch hollow" aria-hidden="true">${s.zh}</div><div>${E('div',id+'.n',s.n,'n')}${E('h2',id+'.t',s.t)}${E('p',id+'.d',s.d)}</div></div></section>`},
- square:()=>`<section class="pin square" data-slide="square" data-tex="${tex('square')}" style="height:320svh"><div class="stage">
+ square:()=>`<section class="scene square" data-slide="square" data-tex="${tex('square')}"><div class="stage">
    <div class="board"><canvas id="lsq" aria-hidden="true"></canvas></div>
    <div class="txt"><h2><span class="hollow">洛書</span>${esc(tx('sq.t','The Luoshu'))}</h2>
    ${L('sq.p0','In legend, while Yu was taming the flood, a turtle rose from the Luo river carrying a pattern of dots on its shell: the numbers one to nine set in a square, where every row, column and diagonal adds up to fifteen.')}
@@ -186,16 +195,13 @@ const R={
    ${L('sq.p2','In Daoist ritual, the steps of Yu are walked through these nine palaces in the order of their numbers, to bring the body into line with heaven and earth.')}
    ${L('sq.p3','In the performance, the floor projection is this square. Walking it is the score.')}
    <p class="sum mono">4 9 2 · 3 5 7 · 8 1 6 — every line makes 15</p></div></div></section>`,
- behind:()=>`<section class="pin behind" data-slide="behind" data-tex="${tex('behind')}"><div class="stage">
-   <div class="head">${E('h2','bh.t','Behind the scenes')}${E('p','bh.d','How the images and the sound are made, and what the room looks like.')}</div>
-   <div class="track" id="track">
-    <div class="glass">${pic('process','430px')}<div class="mono"><span>glass + camera</span><span>live</span></div>${E('h3','bh.0t','Painting on glass')}${E('p','bh.0d','Paint is dropped into water on a tempered glass table. A camera underneath films it and sends it straight to the projectors.')}</div>
-    <div class="glass">${pic('pigment','430px','circle')}<div class="mono"><span>pigment · water</span><span>Ø</span></div>${E('h3','bh.1t','Brush and pigment')}${E('p','bh.1d','Each image lasts a few seconds. Nothing is pre-rendered; every night the flood is different.')}</div>
-    <div class="glass wide">${pic('perf-wide','720px')}<div class="mono"><span>scenography</span><span>OBORO 2024</span></div>${E('h3','bh.2t','The room')}${E('p','bh.2d','Back projection and a square floor projection, the painting table at the side, the cello at the centre, four speakers around the audience.')}</div>
-    <div class="glass">${pic('glyph','430px')}<div class="mono"><span>layers</span><span>composite</span></div>${E('h3','bh.3t','Layers')}${E('p','bh.3d','Live composites of water-painting, photographs of leaves and brushed pictograms.')}</div>
-    <div class="glass"><svg viewBox="0 0 400 300" role="img" aria-label="Floor plan: a 3 by 3 metre floor projection in nine squares, four speakers in the corners, glass table at the side, audience in front"><g fill="none" stroke="#e8e4dc" stroke-width="1"><rect x="120" y="50" width="160" height="160"/><path d="M173 50v160M227 50v160M120 103h160M120 157h160" stroke-opacity=".4"/><path d="M20 15h360v270H20z" stroke-dasharray="3 5" stroke-opacity=".5"/><rect x="40" y="90" width="40" height="26" stroke="#9fd3c7"/><circle cx="200" cy="170" r="8" stroke="#9fd3c7" stroke-width="1.5"/><path d="M120 230h160M120 224v12M280 224v12"/><path d="M90 262c60 12 160 12 220 0" stroke-dasharray="1 5" stroke-width="2"/></g><g fill="#e8e4dc"><circle cx="38" cy="32" r="6"/><circle cx="362" cy="32" r="6"/><circle cx="38" cy="268" r="6"/><circle cx="362" cy="268" r="6"/></g><text x="200" y="248" text-anchor="middle">3 m</text><text x="124" y="44">floor projection</text><text x="30" y="132">glass table</text><text x="212" y="174">cello</text><text x="200" y="290" text-anchor="middle">audience</text></svg><div class="mono"><span>plan</span><span>3 × 3 m</span></div>${E('h3','bh.4t','Floor plan')}${E('p','bh.4d',T.tech.floor)}</div>
-    <div class="glass"><svg viewBox="0 0 400 300" role="img" aria-label="Sound: four speakers around the audience, with circles spreading from the centre"><g fill="none" stroke="#e8e4dc"><circle cx="200" cy="150" r="40" stroke-opacity=".7"/><circle cx="200" cy="150" r="80" stroke-opacity=".45"/><circle cx="200" cy="150" r="120" stroke-opacity=".25"/><path d="M60 30L340 270M340 30L60 270" stroke-opacity=".2" stroke-dasharray="2 6"/></g><g fill="#9fd3c7"><rect x="52" y="22" width="16" height="16"/><rect x="332" y="22" width="16" height="16"/><rect x="52" y="262" width="16" height="16"/><rect x="332" y="262" width="16" height="16"/><circle cx="200" cy="150" r="5"/></g><text x="76" y="34">L</text><text x="312" y="34">R</text><text x="76" y="276">Ls</text><text x="306" y="276">Rs</text></svg><div class="mono"><span>sound</span><span>4.0 · 5.1 · Atmos</span></div>${E('h3','bh.5t','Sound')}${E('p','bh.5d','Recorded and mixed in OBORO’s Studio 02. Pitched sound banks in old tunings, upmixed to Dolby Atmos and adaptable to most rooms.')}</div>
-   </div></div></section>`,
+ behind:()=>{const G=(C.slides.behind&&C.slides.behind.gallery)||['process','pigment','perf-wide','glyph','lumen','perf-bloom'];
+   return `<section class="behind" data-slide="behind" data-tex="${tex('behind')}"><div class="bgrid">
+   <div class="btext rv">${E('h2','bh.t','Behind the scenes')}
+    ${E('p','bh.p0','The images are made live. Paint is dropped into water on a tempered glass table, and a camera underneath films it and sends it straight to the projectors. Each image lasts a few seconds; nothing is pre-rendered, so every night the flood is different.')}
+    ${E('p','bh.p1','Over the water-paintings come live composites of photographs of leaves and brushed pictograms.')}
+    ${E('p','bh.p2','The room has a back projection and a square floor projection, the painting table at the side, the cello at the centre, and four speakers around the audience.')}</div>
+   <div class="gal rv">${G.map(k=>pic(k,'(max-width:900px) 50vw, 40vw')).join('')}</div></div></section>`},
  calm:()=>`<section class="calm" data-slide="calm" data-tex="${tex('calm')}"><div class="cgrid">
    <div class="rv">${E('h2','c.about','About')}${E('p','c.aboutd',T.about)}</div>
    <div class="rv">${E('h2','c.ways','Ways to show it')}<ul>${T.formats.map((f,i)=>`<li>${E('b','c.f'+i+'k',f[0])}${E('span','c.f'+i+'v',f[1])}</li>`).join('')}</ul><h3>Recent steps</h3><ul>${T.news.map((f,i)=>`<li>${E('b','c.n'+i+'k',f[0])}${E('span','c.n'+i+'v',f[1])}</li>`).join('')}</ul></div>
@@ -205,7 +211,7 @@ const R={
 
 let secs=[],pins={},glyphs={};
 window.build=function(){
-  const order=C.hero==='water'?['opening','intro','letter','river','s0','s2','s3','square','s4','behind','calm']:['hero','intro','letter','river','s0','s2','s3','square','s4','opening','behind','calm'];
+  const order=C.hero==='water'?['opening','intro','film','letter','river','s0','s2','s3','square','s4','behind','calm']:['hero','intro','film','letter','river','s0','s2','s3','square','s4','opening','behind','calm'];
   const on=order.filter(id=>slideCfg(id,DEFS[id]).on);
   $('#root').innerHTML=on.map(id=>id[0]==='s'&&id.length===2?R.step(+id[1],id):R[id]()).join('');
   $('#follow')&&($('#follow').innerHTML=/^https:\/\//.test(C.follow)?`<a href="${esc(C.follow)}" target="_blank" rel="noopener">Follow what comes next</a>`:'');
@@ -214,8 +220,7 @@ window.build=function(){
   if($('#hg'))glyphs.hero=new Glyph($('#hg'),{color:'#1d2a44',mode:'loop',fps:8,fill:'tex'});
   if($('#og'))glyphs.open=new Glyph($('#og'),{color:'#f3f0ea',mode:'loop',fps:9});
   if($('#rg'))glyphs.river=new Glyph($('#rg'),{color:'#f3f0ea',mode:'scroll'});
-  pins={river:$('[data-slide=river]'),square:$('[data-slide=square]'),behind:$('[data-slide=behind]')};
-  if(pins.behind){const t=$('#track');pins.behind.style.height=(t.scrollWidth-innerWidth+innerHeight*1.15)+'px'}
+  pins={river:$('[data-slide=river]'),square:$('[data-slide=square]')};
   if(document.body.classList.contains('editing'))setEditing(true);
   reveal();sizeBoard();onScroll();
 };
@@ -254,15 +259,15 @@ function drawWalk(p){const d=Math.min(2,devicePixelRatio||1),r=wcv.getBoundingCl
 let hold;wk.addEventListener('pointerdown',()=>{hold=setTimeout(openMenu,800)});['pointerup','pointerleave','pointercancel'].forEach(e=>wk.addEventListener(e,()=>clearTimeout(hold)));wk.addEventListener('dblclick',openMenu);
 
 /* ---------- scroll ---------- */
-const pinP=el=>{if(!el)return 0;const r=el.getBoundingClientRect();return clamp(-r.top/Math.max(1,r.height-innerHeight))};
+/* how far a section has travelled through the screen: 0 as it enters at the bottom, 1 as it leaves at the top */
+const pass=(el,a=.18,b=.78)=>{if(!el)return 0;const r=el.getBoundingClientRect();return clamp(((innerHeight-r.top)/(r.height+innerHeight)-a)/(b-a))};
 let raf=0;
-function onScroll(){raf=0;const H=document.documentElement.scrollHeight-innerHeight;drawWalk(clamp(scrollY/Math.max(1,H)));
-  if(pins.river){const p=pinP(pins.river);glyphs.river&&glyphs.river.set(p);$$('.river .cap p').forEach((e,i)=>e.classList.toggle('on',p>=i/3-.02&&p>.04))}
-  if(pins.square)drawBoard(pinP(pins.square));
-  if(pins.behind){const t=$('#track');t.style.transform=`translate3d(${-pinP(pins.behind)*Math.max(0,t.scrollWidth-innerWidth)}px,0,0)`}}
+function onScroll(){raf=0;{const top=C.hero!=='water'&&!!$('.hero-p')&&scrollY<innerHeight*.6;document.documentElement.classList.toggle('paper-top',top);const tc=$('#tc');tc&&tc.setAttribute('content',top?'#f2efe9':'#070808')}
+  const H=document.documentElement.scrollHeight-innerHeight;drawWalk(clamp(scrollY/Math.max(1,H)));
+  if(pins.river){const p=pass(pins.river);glyphs.river&&glyphs.river.set(p);$$('.river .cap p').forEach((e,i)=>e.classList.toggle('on',p>=i/3-.02&&p>.04))}
+  if(pins.square)drawBoard(pass(pins.square,.2,.7));}
 addEventListener('scroll',()=>{raf||(raf=requestAnimationFrame(onScroll))},{passive:true});
 let lastW=innerWidth,rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{sizeBoard();
-  if(pins.behind){const t=$('#track');pins.behind.style.height=(t.scrollWidth-innerWidth+innerHeight*1.15)+'px'}
   if(Math.abs(innerWidth-lastW)>40){lastW=innerWidth;build()}else onScroll()},150)});
 
 applyVars();grain();build();loadFrames();loadFont();
