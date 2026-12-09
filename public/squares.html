@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Steps of Yu · Nine squares</title>
+<meta name="claude:search" content="Project page for Steps of Yu (禹步), a ritual performance for cello, voice, body and water-painting. A square board of nine cells, the Luoshu, stays on screen while you scroll; each of nine short sections lights its cell and draws the path of the ritual walk from one to nine. Dark, quiet, architectural. One of five versions.">
+<meta name="robots" content="noai, noimageai"><meta name="tdm-reservation" content="1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500&family=Noto+Serif+TC:wght@300;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="core.css">
+<style>
+/* VOICE spare, exact, ceremonial. IDEA the Luoshu floor: the screen is the square ritual ground and you walk it 1 to 9.
+   PICTURE a fixed 3×3 board; each section fills it with one image and lights its cell; a line with small circles draws the walk.
+   COLOUR night floor #0e0e0d, projection white, one teal from the water films. TYPE Hanken Grotesk light + Noto Serif TC.
+   LAYOUT board left and sticky, nine text stations right; on phones the board sits on top. */
+:root{--bg:#0e0e0d;--ink:#ece9e2;--dim:#9d988e;--teal:#7fb8ac;--sw-bg:#ece9e2;--sw-ink:#0e0e0d}
+body{background:var(--bg);color:var(--ink);font:300 18px/1.6 "Hanken Grotesk",system-ui,sans-serif}
+.zh{font-family:"Noto Serif TC",serif}
+</style>
+</head>
+<body>
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0 clamp(24px,5vw,80px);padding:0 max(4vw,16px)}
+.board{position:sticky;top:0;height:100svh;display:grid;place-items:center}
+.sq{position:relative;width:min(100%,86svh);aspect-ratio:1;background:#000}
+.sq .ph{position:absolute;inset:0;opacity:0;transition:opacity 1.4s var(--ease)}
+.sq .ph.on{opacity:.62}
+.sq .cells{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr)}
+.sq .cell{border:1px solid #ffffff2e;position:relative;transition:background 1s,box-shadow 1s}
+.sq .cell.on{background:#ffffff14;box-shadow:inset 0 0 0 1px #fff9}
+.sq .cell.done{background:#00000040}
+.sq .dots{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:4px;width:48px}
+.sq .dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--ink)}
+.sq .dots.even i{background:var(--ink)}
+.sq canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sq .cap{position:absolute;left:0;right:0;bottom:-34px;display:flex;justify-content:space-between;font-size:14px;color:var(--dim)}
+.st{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:12svh 0}
+.st .k{display:flex;align-items:baseline;gap:14px;color:var(--dim);font-size:15px;margin-bottom:18px}
+.st .k b{font:600 30px/1 "Noto Serif TC",serif;color:var(--teal)}
+.st h2{font-weight:300;font-size:clamp(30px,3.6vw,48px);line-height:1.08;margin:0 0 .5em;text-wrap:balance}
+.st p{max-width:34rem;margin:0 0 1em}
+h1{font-weight:300;font-size:clamp(54px,7vw,104px);line-height:.95;margin:0}
+h1 .zh{display:block;font-weight:300;font-size:.62em;color:var(--teal);margin-bottom:.15em;letter-spacing:.1em}
+.by{color:var(--dim);margin-top:1.2em}
+.letter p{margin:0 0 .35em;font-size:19px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;margin-top:28px}
+.facts b{display:block;font-weight:500;font-size:22px}.facts span{color:var(--dim);font-size:15px}
+.list{list-style:none;padding:0;margin:.3em 0 1.2em;font-size:16px}.list li{padding:.4em 0;border-top:1px solid #ffffff1f}
+.list li span{color:var(--dim)}
+h3{font-weight:500;font-size:16px;margin:1.6em 0 .2em;color:var(--teal)}
+.inl{margin:1.2em 0;aspect-ratio:16/10;display:none}
+@media(max-width:860px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  .board{height:auto;top:0;z-index:5;padding:10px 0 46px;background:linear-gradient(var(--bg) 85%,transparent)}
+  .sq{width:min(100%,44svh)}
+  .st{min-height:70svh;padding:6svh 0}
+}
+footer{padding:16svh max(4vw,16px) 100px;color:var(--dim);font-size:15px;max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+footer h2{color:var(--ink);font-weight:300;font-size:28px;margin:0 0 .6em}
+footer dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.3em 1em;margin:0}footer dd{margin:0;color:var(--ink)}
+@media(max-width:700px){footer{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="wrap">
+  <div class="board" aria-hidden="true">
+    <div class="sq" id="sq"><div id="layers"></div><div class="cells" id="cells"></div><canvas id="path"></canvas>
+      <div class="cap"><span>洛書 · the nine-square floor</span><span id="pos">1 / 9</span></div></div>
+  </div>
+  <main id="stations"></main>
+</div>
+<footer>
+  <div><h2>Fili 周 Gibbons</h2><p id="bio"></p><p id="ai"></p><p id="follow"></p></div>
+  <div><h2>With</h2><dl id="credits"></dl></div>
+</footer>
+<script src="core.js"></script>
+<script>
+{
+/* Luoshu: number -> [row,col] */
+const POS={4:[0,0],9:[0,1],2:[0,2],3:[1,0],5:[1,1],7:[1,2],8:[2,0],1:[2,1],6:[2,2]};
+const st=T.steps;
+const list=v=>`<ul class="list">${v.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+const STN=[
+ {img:'portrait',zh:'一',label:'Arrival',html:`<h1><span class="zh">禹步</span>Steps of Yu</h1><p class="by">${esc(T.by)}, ${esc(T.with)}.</p><p>${esc(T.kind)}</p><div class="facts">${T.facts.map(f=>`<div><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('')}</div>`},
+ {img:'lumen',zh:'二',label:'A letter',html:`<div class="letter">${T.letter.map(l=>`<p>${esc(l)}</p>`).join('')}<p style="color:var(--dim)">${esc(T.sign)}</p></div>`},
+ {img:'perf-bloom',zh:'三',label:'The film',html:`<h2>See it move</h2>${film('perf-bloom','Watch the performance extract')}<p style="margin-top:1em">${esc(T.about)}</p>`},
+ ...st.map((s,i)=>({img:s.img,zh:s.zh,label:s.n,html:`<h2>${esc(s.t)}</h2><p>${esc(s.d)}</p>`})),
+ {img:'process',zh:'九',label:'Bringing it to you',html:`<h2>Ways to show it, and what it needs</h2>${T.formats.map(f=>`<h3>${esc(f[0])}</h3><p>${esc(f[1])}</p>`).join('')}<h3>People</h3>${list(T.tech.crew)}<h3>We bring</h3>${list(T.tech.bring)}<h3>The venue provides</h3>${list(T.tech.need)}<p>${esc(T.tech.floor)}</p><h3>Recent steps</h3><ul class="list">${T.news.map(n=>`<li><span>${esc(n[0])}</span> — ${esc(n[1])}</li>`).join('')}</ul>`}
+];
+$('#stations').innerHTML=STN.map((s,i)=>`<section class="st" data-i="${i}"><div class="k"><b>${s.zh}</b><span>${i+1} · ${esc(s.label)}</span></div>${s.html}</section>`).join('');
+$('#layers').innerHTML=STN.map((s,i)=>pic(s.img,'(max-width:860px) 44vh, 50vw','',i===0)).join('');
+const layers=$$('#layers .ph');
+$('#cells').innerHTML=[4,9,2,3,5,7,8,1,6].map(n=>`<div class="cell" data-n="${n}"><div class="dots ${n%2?'':'even'}">${'<i></i>'.repeat(n)}</div></div>`).join('');
+const cells=Object.fromEntries($$('.cell').map(c=>[c.dataset.n,c]));
+$('#bio').textContent=T.bio;$('#ai').textContent=T.ai;
+$('#credits').innerHTML=T.credits.map(f=>`<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join('');
+const fol=()=>{$('#follow').innerHTML=S.follow?`<a href="${esc(S.follow)}" target="_blank" rel="noopener">Follow what comes next</a>`:''};fol();addEventListener('yubu:settings',fol);
+boot(1);
+
+/* the walk: a line with small circles at each visited centre, like the diagram in the portrait */
+const cv=$('#path'),cx=cv.getContext('2d');let cur=-1,f=0;
+function centre(n){const [r,c]=POS[n],W=cv.width;return[(c+.5)*W/3,(r+.5)*W/3]}
+function draw(){const W=cv.width;cx.clearRect(0,0,W,W);const d=Math.min(2,devicePixelRatio||1);
+  cx.strokeStyle='#ece9e2';cx.lineWidth=1.6*d;cx.lineCap='round';
+  const upto=cur+f;cx.beginPath();
+  for(let n=1;n<=9;n++){const i=n-1;if(i>upto)break;const [x,y]=centre(n);
+    if(n===1)cx.moveTo(x,y);else{const [px,py]=centre(n-1),t=Math.min(1,upto-(i-1));cx.lineTo(px+(x-px)*t,py+(y-py)*t)}}
+  cx.stroke();
+  for(let n=1;n<=9;n++){if(n-1>upto+.001)break;const [x,y]=centre(n);cx.beginPath();cx.arc(x,y,(n-1===cur?7:4.5)*d,0,7);
+    cx.fillStyle=n-1===cur?'#7fb8ac':'#0e0e0d';cx.fill();cx.stroke()}}
+new ResizeObserver(()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=cv.height=r.width*d|0;draw()}).observe(cv);
+const secs=$$('.st');let raf=0;
+function tick(){raf=0;const mid=innerHeight*.5;let i=0;
+  secs.forEach((s,k)=>{if(s.getBoundingClientRect().top<mid)i=k});
+  const r=secs[i].getBoundingClientRect();f=clamp((mid-r.top)/r.height);if(i===secs.length-1)f=0;
+  if(i!==cur){cur=i;layers.forEach((l,k)=>l.classList.toggle('on',k===i));
+    Object.entries(cells).forEach(([n,c])=>{c.classList.toggle('on',+n===i+1);c.classList.toggle('done',+n<i+1)});
+    $('#pos').textContent=`${i+1} / 9`}
+  draw()}
+addEventListener('scroll',()=>{raf||(raf=requestAnimationFrame(tick))},{passive:true});tick();
+}
+</script>
+</body>
+</html>

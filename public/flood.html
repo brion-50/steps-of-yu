@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Steps of Yu · Flood</title>
+<meta name="claude:search" content="Project page for Steps of Yu (禹步), a ritual performance with cello, voice, body and live water-painting. The artist's own water films move behind the text as one slow liquid image: as you scroll the flood rises, then settles into calm channels, the way Yu led the water away. Cinematic and dark. One of five versions.">
+<meta name="robots" content="noai, noimageai"><meta name="tdm-reservation" content="1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;500&family=Noto+Serif+TC:wght@300;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="core.css">
+<style>
+/* VOICE cinematic, a film title sequence. IDEA the flood myth itself: one body of water that rises, then is led into channels.
+   PICTURE the water-paintings, alive in one tiny shader; scroll is the water level.
+   COLOUR whatever the paint gives, held down to night; white type; one pale teal. TYPE Instrument Serif + Inter.
+   LAYOUT full screens of type over water, then a still, dark colophon where the water has calmed. */
+:root{--ink:#f3f0ea;--dim:#b9b4aa;--teal:#9fd3c7;--sw-bg:#f3f0ea;--sw-ink:#0a0c0c}
+body{background:#070808;color:var(--ink);font:300 17px/1.6 Inter,system-ui,sans-serif}
+.zh{font-family:"Noto Serif TC",serif}
+</style>
+</head>
+<body>
+<style>
+#water,#still{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+#still{display:none}#still .ph{position:absolute;inset:0;opacity:.5}
+.nogl #still{display:block}.nogl #water{display:none}
+.screen{position:relative;z-index:1;min-height:100svh;display:grid;align-content:center;padding:12svh max(6vw,18px)}
+.open{place-items:center;text-align:center}
+.open canvas{width:min(52vw,46svh);aspect-ratio:1;opacity:.92}
+.open h1{font:400 clamp(56px,10vw,150px)/.9 "Instrument Serif",serif;margin:-.25em 0 0;letter-spacing:-.01em}
+.open .zh{font-weight:300;font-size:clamp(18px,2vw,24px);letter-spacing:1.2em;margin:0 0 1.4em 1.2em;color:var(--teal)}
+.open p{max-width:34rem;margin:1em auto 0;text-shadow:0 1px 14px #000,0 0 40px #000a}
+.line{font:400 clamp(30px,4.4vw,62px)/1.12 "Instrument Serif",serif;max-width:18ch;margin:0 0 .35em;text-wrap:balance;text-shadow:0 2px 30px #0008}
+.line.r{margin-left:auto;text-align:right}.line i{color:var(--teal)}
+.step{display:grid;grid-template-columns:auto minmax(0,34rem);gap:clamp(18px,4vw,60px);align-items:center}
+.step .ch{font:300 clamp(90px,16vw,220px)/1 "Noto Serif TC",serif;color:transparent;-webkit-text-stroke:1px var(--teal)}
+.step h2{font:400 clamp(34px,4.6vw,60px)/1.02 "Instrument Serif",serif;margin:0 0 .4em}
+.step p{margin:0;font-size:18px;text-shadow:0 1px 18px #000a}
+.step .n{color:var(--teal);font-size:15px;margin-bottom:.8em}
+.step.r{grid-template-columns:minmax(0,34rem) auto;justify-content:end}.step.r .ch{order:2}
+.filmscreen{max-width:1100px;margin:0 auto;width:100%}
+.filmscreen p{color:var(--dim);margin-top:1em}
+@media(max-width:700px){.step,.step.r{grid-template-columns:minmax(0,1fr)}.step.r .ch{order:0}.step .ch{font-size:96px}}
+</style>
+<canvas id="water" aria-hidden="true"></canvas>
+<div id="still" aria-hidden="true"></div>
+<header class="screen open">
+  <div class="zh">禹步</div>
+  <canvas id="g" aria-hidden="true"></canvas>
+  <h1>Steps of Yu</h1>
+  <p id="kind"></p>
+  <p style="font-size:14px">Fili 周 Gibbons · with Paloma Dawkins</p>
+</header>
+<main>
+  <section class="screen" id="letter" data-tex="pigment"></section>
+  <div id="steps"></div>
+  <section class="screen" data-tex="perf-bloom"><div class="filmscreen rv" id="film"></div></section>
+</main>
+
+<style>
+.calm{position:relative;z-index:1;background:linear-gradient(#07080800,#070808 30svh);padding:30svh max(6vw,18px) 110px}
+.grid{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,60px)}
+.calm h2{font:400 clamp(30px,3.4vw,44px)/1.05 "Instrument Serif",serif;margin:0 0 .6em}
+.calm h3{font-weight:500;font-size:14px;color:var(--teal);margin:1.6em 0 .4em}
+.calm ul{list-style:none;padding:0;margin:0;font-size:15.5px}.calm li{padding:.45em 0;border-top:1px solid #ffffff1c}
+.calm li b{font-weight:500;display:block}
+.facts{max-width:1240px;margin:0 auto 12svh;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;border-top:1px solid #ffffff30;padding-top:24px}
+.facts b{display:block;font:400 clamp(28px,3vw,40px)/1 "Instrument Serif",serif;margin-bottom:.3em}.facts span{color:var(--dim);font-size:14px}
+.calm .bio{max-width:1240px;margin:12svh auto 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,60px);color:var(--dim)}
+.calm .bio p{margin:0 0 1em}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.calm .bio{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="calm" data-tex="portrait" id="calm">
+  <div class="facts rv" id="facts"></div>
+  <div class="grid">
+    <div class="rv"><h2>About</h2><p id="about"></p></div>
+    <div class="rv"><h2>Ways to show it</h2><ul id="formats"></ul><h3>Recent steps</h3><ul id="news"></ul></div>
+    <div class="rv"><h2>What it needs</h2><p id="floor"></p><h3>People</h3><ul id="crew"></ul><h3>We bring</h3><ul id="bring"></ul><h3>The venue provides</h3><ul id="need"></ul></div>
+  </div>
+  <div class="bio rv"><div><h2 style="color:var(--ink)">Fili 周 Gibbons</h2><p id="bio"></p><p id="ai"></p><p id="follow"></p></div><div><h2 style="color:var(--ink)">With</h2><ul id="credits"></ul></div></div>
+</section>
+
+<script src="core.js"></script>
+<script>
+{
+$('#kind').textContent=T.kind;
+const L=T.letter;
+$('#letter').innerHTML=L.map((l,i)=>`<p class="line rv ${i%3===2?'r':''}">${esc(l).replace('禹步','<i>禹步</i>')}</p>`).join('');
+const tex=['glyph','perf-cosmos','perf-rust','lumen','perf-wide'];
+$('#steps').innerHTML=T.steps.map((s,i)=>`<section class="screen" data-tex="${i===0?'pigment':tex[i]}"><div class="step rv ${i%2?'r':''}"><div class="ch" aria-hidden="true">${s.zh}</div><div><div class="n">${esc(s.n)}</div><h2>${esc(s.t)}</h2><p>${esc(s.d)}</p></div></div></section>`).join('');
+$('#film').innerHTML=film('perf-bloom','Watch the performance extract')+`<p>The live water-paintings, as the audience saw them at OBORO.</p>`;
+$('#facts').innerHTML=T.facts.map(f=>`<div><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('');
+$('#about').textContent=T.about;
+$('#formats').innerHTML=T.formats.map(f=>`<li><b>${esc(f[0])}</b>${esc(f[1])}</li>`).join('');
+$('#news').innerHTML=T.news.map(f=>`<li><b>${esc(f[0])}</b>${esc(f[1])}</li>`).join('');
+$('#floor').textContent=T.tech.floor;
+['crew','bring','need'].forEach(k=>$('#'+k).innerHTML=T.tech[k].map(x=>`<li>${esc(x)}</li>`).join(''));
+$('#bio').textContent=T.bio;$('#ai').textContent=T.ai;
+$('#credits').innerHTML=T.credits.map(f=>`<li><b>${esc(f[1])}</b>${esc(f[0])}</li>`).join('');
+const fol=()=>{$('#follow').innerHTML=S.follow?`<a href="${esc(S.follow)}" target="_blank" rel="noopener">Follow what comes next</a>`:''};fol();addEventListener('yubu:settings',fol);
+boot(2);
+new Glyph($('#g'),{color:'#f3f0ea',mode:'loop',fps:9});
+
+/* ---- the water: one small shader over the artist's own images ---- */
+const secs=[$('header'),...$$('[data-tex]')];secs[0].dataset.tex='lumen';
+const cv=$('#water'),gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'});
+if(!gl){document.body.classList.add('nogl');$('#still').innerHTML=pic('lumen','100vw','',true)}
+else{
+const VS='attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;v.y=1.-v.y;gl_Position=vec4(a,0,1);}';
+const FS=`precision mediump float;varying vec2 v;uniform sampler2D A,B;uniform float m,amp,chan,time,dim,warm;uniform vec2 res,ra,rb;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p);p*=2.03;a*=.5;}return s;}
+vec2 cover(vec2 u,float ir){float sa=res.x/res.y;vec2 s=sa>ir?vec2(1.,ir/sa):vec2(sa/ir,1.);return (u-.5)*s+.5;}
+void main(){vec2 p=v*vec2(res.x/res.y,1.)*2.2;float t=time*.04;
+ vec2 q=vec2(fbm(p+t),fbm(p+vec2(5.2,1.3)-t));
+ vec2 w=vec2(fbm(p+3.*q+vec2(1.7,9.2)+t*1.3),fbm(p+3.*q+vec2(8.3,2.8)-t));
+ vec2 d=(w-.5)*amp; d=mix(d,vec2(d.x*1.6,d.y*.12),chan);
+ vec3 ca=vec3(0.),cb=vec3(0.);
+ for(int k=0;k<4;k++){float o=(float(k)/3.-.5)*chan*.05;vec2 s=v+d+vec2(o,0.);ca+=texture2D(A,cover(s,ra.x)).rgb;cb+=texture2D(B,cover(s,rb.x)).rgb;}
+ vec3 c=mix(ca,cb,m)*.25;
+ c=mix(c,c*vec3(1.1,1.,.86),max(warm,0.));c=mix(c,c*vec3(.88,1.,1.1),max(-warm,0.));
+ c*=dim*mix(.55,1.,smoothstep(1.15,.25,length(v-.5)));
+ gl_FragColor=vec4(c,1.);}`;
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+const al=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+const U={};['A','B','m','amp','chan','time','dim','warm','res','ra','rb'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
+gl.uniform1i(U.A,0);gl.uniform1i(U.B,1);
+const TX={},blank=gl.createTexture();
+function setup(t){gl.bindTexture(gl.TEXTURE_2D,t);['TEXTURE_WRAP_S','TEXTURE_WRAP_T'].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,gl[k],gl.CLAMP_TO_EDGE));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)}
+setup(blank);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([7,8,8,255]));
+function load(k){if(TX[k])return;TX[k]={t:null,r:IMG[k].w/IMG[k].h};const i=new Image();i.decoding='async';
+  i.onload=()=>{const t=gl.createTexture();setup(t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);TX[k].t=t};
+  i.src=`img/${k}-${innerWidth>1000?1400:800}.webp`}
+function bind(u,k,unit){const x=TX[k];gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,x&&x.t||blank);gl.uniform2f(u,x?x.r:1,1)}
+const q=Math.min(1,.7*(devicePixelRatio||1));
+function size(){cv.width=innerWidth*q|0;cv.height=innerHeight*q|0;gl.viewport(0,0,cv.width,cv.height)}
+addEventListener('resize',size);size();
+load('lumen');load('pigment');
+let t=0,last=performance.now();
+function frame(now){const dt=Math.min(50,now-last);last=now;t+=dt/1000*S.motion;
+  const H=document.documentElement.scrollHeight-innerHeight,P=clamp(scrollY/Math.max(1,H));
+  /* which two images: the section at mid-screen and the next one */
+  const mid=innerHeight*.5;let i=0;secs.forEach((s,k)=>{if(s.getBoundingClientRect().top<mid)i=k});
+  const r=secs[i].getBoundingClientRect(),f=clamp((mid-r.top)/Math.max(1,r.height));
+  const a=secs[i].dataset.tex,b=(secs[i+1]||secs[i]).dataset.tex;load(a);load(b);secs[i+2]&&load(secs[i+2].dataset.tex);
+  const mixv=clamp((f-.55)/.45);
+  /* the flood: rises to the middle of the page, then is led into channels */
+  const flood=Math.pow(Math.sin(Math.PI*clamp(P*1.15)),1.4),chan=clamp((P-.5)/.4);
+  gl.uniform1f(U.m,mixv*mixv*(3-2*mixv));gl.uniform1f(U.amp,(.04+.22*flood)*(.3+.7*S.motion));gl.uniform1f(U.chan,chan);
+  gl.uniform1f(U.time,t+P*6);const B={pigment:.62,portrait:.55,lumen:.7},da=B[a]||1,db=B[b]||1;gl.uniform1f(U.dim,.62*S.light*(da+(db-da)*mixv));gl.uniform1f(U.warm,S.warm);gl.uniform2f(U.res,cv.width,cv.height);
+  bind(U.ra,a,0);bind(U.rb,b,1);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  if(!document.hidden)requestAnimationFrame(frame)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=performance.now();requestAnimationFrame(frame)}});
+requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>

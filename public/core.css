@@ -1,0 +1,59 @@
+/* Shared by all five demos: switcher, hidden menu, video, images, grain, reveal. */
+:root{--grain:.5;--motion:1;--light:1;--warm:0;--text:1;--ease:cubic-bezier(.2,.7,.1,1)}
+*{box-sizing:border-box;min-width:0}
+html{font-size:calc(100% * var(--text));-webkit-text-size-adjust:100%}
+body{margin:0;overflow-x:clip;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+.ph{background-size:cover;background-position:center}
+.ph img,img.media{width:100%;height:100%;object-fit:cover;filter:brightness(var(--light)) sepia(calc(var(--warm) * .35)) hue-rotate(calc(var(--warm) * -8deg))}
+a{color:inherit}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* paper grain: one tiny generated tile, opacity set by the menu */
+.grain{position:fixed;inset:-50%;pointer-events:none;z-index:40;opacity:calc(var(--grain) * .16);mix-blend-mode:overlay;background-size:180px}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(calc(var(--motion) * 18px));transition:opacity 1.4s var(--ease),transform 1.6s var(--ease)}
+.rv.in{opacity:1;transform:none}
+
+/* video: a still with a play mark; opens the film */
+.film{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:#000;color:#fff;text-decoration:none;cursor:pointer}
+.film img{transition:transform 3s var(--ease),filter .8s}
+.film:hover img{transform:scale(1.03)}
+.film .play{position:absolute;inset:auto auto clamp(14px,3vw,28px) clamp(14px,3vw,28px);display:flex;align-items:center;gap:14px;font-size:15px;letter-spacing:.02em}
+.film .play i{width:54px;height:54px;border-radius:50%;border:1px solid currentColor;display:grid;place-items:center;backdrop-filter:blur(6px);background:#0003}
+.film .play i::after{content:"";border-left:13px solid currentColor;border-block:8px solid transparent;margin-left:4px}
+.film iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+/* switcher */
+.sw{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:2px;padding:4px;border-radius:30px;background:color-mix(in srgb,var(--sw-bg,#111) 72%,transparent);backdrop-filter:blur(10px);color:var(--sw-ink,#eee);font:13px/1 system-ui,sans-serif}
+.sw a,.sw button{all:unset;cursor:pointer;min-width:34px;height:34px;display:grid;place-items:center;border-radius:20px;padding:0 6px}
+.sw a[aria-current]{background:var(--sw-ink,#eee);color:var(--sw-bg,#111)}
+.sw a:focus-visible,.sw button:focus-visible{outline:2px solid currentColor}
+.sw .seal{font:600 17px/1 "Noto Serif TC",serif;user-select:none;-webkit-user-select:none;touch-action:none}
+.sw .name{padding:0 10px 0 6px;opacity:.75;white-space:nowrap}
+@media(max-width:560px){.sw .name{display:none}}
+body.no-sw .sw{opacity:0;pointer-events:none}
+body.no-sw .sw:focus-within{opacity:1;pointer-events:auto}
+
+/* hidden menu */
+#yubu-menu{position:fixed;inset:auto 0 0 auto;margin:0 0 0 auto;width:min(420px,100vw);max-height:100dvh;overflow:auto;border:0;padding:0;background:#151412;color:#ece7df;font:14px/1.5 system-ui,sans-serif;box-shadow:-20px 0 60px #0008;z-index:100}
+#yubu-menu[open]{display:block;height:100dvh}
+#yubu-menu::backdrop{background:#0006}
+#yubu-menu form{padding:22px 22px 40px;display:grid;gap:18px}
+#yubu-menu h2{font-size:17px;margin:0;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+#yubu-menu h3{font-size:12px;margin:8px 0 -6px;font-weight:600;opacity:.6}
+#yubu-menu label{display:grid;gap:6px}
+#yubu-menu .row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+#yubu-menu input[type=text],#yubu-menu input[type=url],#yubu-menu select{font:16px system-ui;padding:10px 12px;border-radius:8px;border:1px solid #3a3733;background:#0e0d0c;color:inherit;width:100%}
+#yubu-menu input[type=range]{width:100%;accent-color:#c9b79a}
+#yubu-menu output{font-variant-numeric:tabular-nums;opacity:.7;min-width:3em;text-align:right}
+#yubu-menu button{font:14px system-ui;padding:10px 14px;min-height:44px;border-radius:8px;border:1px solid #4a4640;background:#24221f;color:inherit;cursor:pointer}
+#yubu-menu button:hover{background:#302d29}
+#yubu-menu .x{border:0;background:none;font-size:22px;min-height:0;padding:4px 8px}
+#yubu-menu .note{font-size:12.5px;opacity:.6;margin:0}
+#yubu-menu .btns{display:flex;flex-wrap:wrap;gap:8px}
+#yubu-menu .drop{border:1px dashed #5a554e;border-radius:10px;padding:16px;text-align:center}
+#yubu-menu .drop.over{background:#2a2723}
+#yubu-menu canvas{width:84px;height:84px;background:#2c2a27;border-radius:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}

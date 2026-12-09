@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Steps of Yu · Almanac</title>
+<meta name="claude:search" content="Project page for Steps of Yu (禹步), a ritual performance with cello, voice, body and live water-painting, set out like a traditional Chinese almanac page. Its colours follow today's solar term and the time of day, it lists what is suitable and what to avoid, and a Listen button plays bronze-bell tones tuned to the ancient pitch of the current month. One of five versions.">
+<meta name="robots" content="noai, noimageai"><meta name="tdm-reservation" content="1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="core.css">
+<style>
+/* VOICE old and living, a page you come back to. IDEA the 通書 almanac: ruled columns, the solar term, what is suitable and what to avoid.
+   PICTURE a disc (sun by day, moon by night) where the river pictogram breathes with the bell tones.
+   COLOUR set by the season and the hour: today's term picks the ground, night darkens it; one vermilion seal. TYPE EB Garamond + Noto Serif TC.
+   LAYOUT ruled vertical columns read right to left for the Chinese, plain rows for English; a year strip to follow what comes. */
+:root{--bg:#e9ecea;--ink:#18242c;--dim:#5d6a70;--rule:#18242c33;--seal:#b8432f;--sw-bg:var(--ink);--sw-ink:var(--bg)}
+body{background:var(--bg);color:var(--ink);font:400 18px/1.55 "EB Garamond",Georgia,serif;transition:background 2s,color 2s}
+.zh{font-family:"Noto Serif TC",serif}
+.v{writing-mode:vertical-rl;text-orientation:upright}
+</style>
+</head>
+<body>
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;border-bottom:2px solid var(--ink);margin:0 max(4vw,16px);padding-top:max(3svh,16px)}
+.top>*{padding:14px 18px;border-left:1px solid var(--rule)}.top>*:first-child{border:0;padding-left:0}
+.top .lab{font-size:14px;color:var(--dim)}
+.top .big{font:700 clamp(28px,3vw,40px)/1.1 "Noto Serif TC",serif}
+.top .term .big{color:var(--seal)}
+.top .title{font:700 clamp(40px,5vw,72px)/1 "Noto Serif TC",serif;letter-spacing:.15em;padding:6px 0 6px 16px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,80px);padding:clamp(28px,5vw,64px) max(4vw,16px);align-items:center}
+.disc{position:relative;aspect-ratio:1;width:min(100%,62svh);margin:auto;border-radius:50%;background:radial-gradient(circle at 50% 45%,var(--disc1),var(--disc2) 70%);box-shadow:0 0 0 1px var(--rule),0 30px 80px -30px #0006}
+.disc canvas{position:absolute;inset:14%;width:72%;height:72%;transition:transform .2s}
+.disc .lu{position:absolute;left:0;right:0;bottom:9%;text-align:center;font-size:15px;color:var(--disc-ink,#fff9)}
+h1{font-weight:400;font-size:clamp(50px,6.5vw,92px);line-height:.95;margin:0 0 .25em}
+h1 em{display:block;font-size:.36em;color:var(--dim);margin-top:.4em}
+.listen{display:inline-flex;align-items:center;gap:12px;margin-top:22px;font:500 17px "EB Garamond",serif;min-height:48px;padding:0 22px 0 8px;border-radius:30px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.listen i{width:34px;height:34px;border-radius:50%;background:var(--seal);display:grid;place-items:center}
+.listen i::after{content:"";border-left:10px solid #fff;border-block:6px solid transparent;margin-left:3px}
+.listen.on i::after{border:0;width:10px;height:10px;background:#fff;margin:0}
+.note{font-size:15px;color:var(--dim);max-width:30rem}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.top .title{display:none}.top>*:nth-child(3){border-left:0;padding-left:0;border-top:1px solid var(--rule)}.top>*:nth-child(4){border-top:1px solid var(--rule)}.hero{grid-template-columns:minmax(0,1fr)}.disc{width:min(100%,46svh)}}
+</style>
+<header class="top" aria-label="Today">
+  <div><div class="lab" id="dlab">Today</div><div class="big" id="date"></div></div>
+  <div class="term"><div class="lab">Solar term</div><div class="big" id="term"></div></div>
+  <div><div class="lab">The season says</div><div id="tmean"></div></div>
+  <div class="title v" aria-hidden="true">禹步</div>
+</header>
+<section class="hero">
+  <div class="disc" id="disc"><canvas id="g" aria-hidden="true"></canvas><div class="lu" id="lu"></div></div>
+  <div>
+    <h1>Steps of Yu<em>Les Pas de Yu · Fili 周 Gibbons</em></h1>
+    <p id="kind"></p>
+    <button class="listen" id="listen" type="button"><i></i><span>Listen to the bells of this month</span></button>
+    <p class="note" id="lnote"></p>
+  </div>
+</section>
+
+<style>
+.cols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin:0 max(4vw,16px);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);direction:rtl}
+.cols>div{direction:ltr;border-left:1px solid var(--rule);padding:22px 18px 26px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px}
+.cols>div:last-child{border-left:0}
+.cols .zh.v{font-size:clamp(26px,2.6vw,36px);font-weight:700;line-height:1.1;color:var(--ink)}
+.cols h2{font-weight:500;font-size:22px;line-height:1.15;margin:0 0 .4em}
+.cols p{margin:0;font-size:16.5px}
+.cols .ph{aspect-ratio:3/4;margin-top:14px}
+.yiji{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:clamp(40px,6vw,80px) max(4vw,16px)}
+.yiji>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;padding:6px 24px}
+.yiji>div+div{border-left:1px solid var(--rule)}
+.yiji .seal{width:58px;height:58px;display:grid;place-items:center;font:700 30px/1 "Noto Serif TC",serif;border:2px solid var(--seal);color:var(--seal);border-radius:4px}
+.yiji .ji .seal{border-color:var(--ink);color:var(--ink)}
+.yiji ul{list-style:none;padding:0;margin:0;columns:2 12rem;column-gap:28px}.yiji li{padding:.25em 0;break-inside:avoid}
+.yiji h3{margin:0 0 .3em;font-weight:500;font-size:20px}
+.letter{max-width:40rem;margin:clamp(40px,7vw,100px) auto;padding:0 max(4vw,16px);font-size:21px}
+.letter p{margin:0 0 .4em}.letter .sig{font-style:italic;color:var(--dim)}
+@media(max-width:860px){.cols{--n:1!important}.cols>div{border-left:0;border-top:1px solid var(--rule)}.yiji{grid-template-columns:minmax(0,1fr)}.yiji>div+div{border-left:0;border-top:1px solid var(--rule);padding-top:20px;margin-top:14px}}
+</style>
+<section class="yiji" aria-label="Suitable and avoid">
+  <div class="yi"><div class="seal">宜</div><div><h3>Suitable today</h3><ul id="yi"></ul></div></div>
+  <div class="ji"><div class="seal">忌</div><div><h3>Avoid</h3><ul id="ji"></ul></div></div>
+</section>
+<div class="cols" id="cols"></div>
+<section class="letter" id="letter"></section>
+
+<style>
+.band{padding:clamp(40px,6vw,80px) max(4vw,16px)}
+.band h2{font-weight:400;font-size:clamp(32px,4vw,48px);line-height:1.05;margin:0 0 .5em}
+.filmrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:end}
+.year{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);margin-top:10px}
+.year div{border-left:1px solid var(--rule);padding:8px 0 10px;text-align:center;font:400 15px/1.15 "Noto Serif TC",serif}
+.year div:first-child{border:0}.year div.now{background:var(--seal);color:#fff}
+.year div.ev{box-shadow:inset 0 -4px 0 var(--ink)}
+.events{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.events b{display:block;font-weight:500}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
+.three ul{list-style:none;padding:0;margin:0;font-size:16.5px}.three li{padding:.35em 0;border-top:1px solid var(--rule)}
+.three h3{font-weight:500;font-size:18px;margin:1.2em 0 .3em;color:var(--seal)}
+.follow{display:inline-block;margin-top:14px;padding:12px 20px;border:1px solid var(--ink);border-radius:30px;text-decoration:none}
+footer{padding:20px max(4vw,16px) 100px;font-size:15px;color:var(--dim)}
+@media(max-width:900px){.filmrow,.three{grid-template-columns:minmax(0,1fr)}.year{grid-template-columns:repeat(12,minmax(0,1fr))}.year div:nth-child(13){border-left:0}.events{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+<section class="band filmrow">
+  <div id="film" class="rv"></div>
+  <div class="rv"><h2>The performance</h2><p id="about" style="font-size:17px"></p></div>
+</section>
+<section class="band">
+  <h2>Follow the year</h2>
+  <div class="year" id="year" aria-label="The 24 solar terms"></div>
+  <ul class="events" id="events"></ul>
+  <p id="follow"></p>
+</section>
+<section class="band three">
+  <div class="rv"><h2>Ways to show it</h2><ul id="formats"></ul><h3>Facts</h3><ul id="facts"></ul></div>
+  <div class="rv"><h2>What it needs</h2><p id="floor" style="font-size:16.5px"></p><h3>People</h3><ul id="crew"></ul><h3>We bring</h3><ul id="bring"></ul><h3>The venue provides</h3><ul id="need"></ul></div>
+  <div class="rv"><h2>Fili 周 Gibbons</h2><p id="bio" style="font-size:16.5px"></p><h3>With</h3><ul id="credits"></ul></div>
+</section>
+<footer><p id="ai"></p></footer>
+
+<script src="core.js"></script>
+<script>
+{
+/* ---- 24 solar terms (start day, close enough for a calendar page) ---- */
+const TERMS=[['小寒','Minor Cold',1,5],['大寒','Major Cold',1,20],['立春','Spring Begins',2,4],['雨水','Rain Water',2,19],['驚蟄','Insects Wake',3,5],['春分','Spring Equinox',3,20],['清明','Clear and Bright',4,5],['穀雨','Grain Rain',4,20],['立夏','Summer Begins',5,5],['小滿','Grain Fills',5,21],['芒種','Grain in Ear',6,6],['夏至','Summer Solstice',6,21],['小暑','Minor Heat',7,7],['大暑','Major Heat',7,22],['立秋','Autumn Begins',8,7],['處暑','Heat Ends',8,23],['白露','White Dew',9,7],['秋分','Autumn Equinox',9,23],['寒露','Cold Dew',10,8],['霜降','Frost Descends',10,23],['立冬','Winter Begins',11,7],['小雪','Minor Snow',11,22],['大雪','Major Snow',12,7],['冬至','Winter Solstice',12,21]];
+const now=new Date(),md=(now.getMonth()+1)*100+now.getDate();
+let ti=TERMS.length-1;TERMS.forEach((t,i)=>{if(md>=t[2]*100+t[3])ti=i});
+const term=TERMS[ti];
+const SEASON=[ /* by term index: winter, spring, summer, autumn */
+  {day:['#e9ecea','#18242c','#b8432f'],night:['#121b23','#e6ebee','#d86a52'],disc:['#f7f8f6','#c9d2d6'],say:'Store warmth. Rest the land. Listen closely.'},
+  {day:['#eaece2','#1f2a1f','#b8432f'],night:['#141a14','#e7ebe0','#d86a52'],disc:['#f4f6e9','#bcc8a8'],say:'Waters thaw. Begin small. Plant with others.'},
+  {day:['#efe9dc','#2a1e17','#b03a28'],night:['#1b1511','#f1e9dc','#e0735c'],disc:['#fff6e4','#e1c48f'],say:'Full growth. Share the shade. Mind the water.'},
+  {day:['#ece6dc','#2b211b','#a8452c'],night:['#18130f','#efe6da','#d8714f'],disc:['#f8efe3','#cfb294'],say:'Gather in. Repair before winter. Keep what lasts.'}];
+const season=ti<2||ti>=20?0:ti<8?1:ti<14?2:3, hr=now.getHours(), night=hr<6||hr>=19;
+const P=SEASON[season],C=night?P.night:P.day,R=document.documentElement.style;
+R.setProperty('--bg',C[0]);R.setProperty('--ink',C[1]);R.setProperty('--seal',C[2]);R.setProperty('--rule',C[1]+'33');R.setProperty('--dim',C[1]+'b0');
+R.setProperty('--disc1',night?'#2a3946':P.disc[0]);R.setProperty('--disc2',night?'#0b1117':P.disc[1]);R.setProperty('--disc-ink',night?'#ffffffa0':'#18242c99');
+$('#date').textContent=now.toLocaleDateString('en-CA',{month:'long',day:'numeric'});
+$('#dlab').textContent=night?'Tonight':'Today';
+$('#term').innerHTML=`${term[0]} <span style="font:400 18px 'EB Garamond',serif;color:var(--ink)">${term[1]}</span>`;
+$('#tmean').textContent=P.say;
+
+/* ---- the twelve pitches 十二律, made by the old rule of thirds (三分損益) ---- */
+const LU=['黃鐘','大呂','太簇','夾鐘','姑洗','仲呂','蕤賓','林鐘','夷則','南呂','無射','應鐘'];
+const LUP=['Huángzhōng','Dàlǚ','Tàicù','Jiāzhōng','Gūxiǎn','Zhònglǚ','Ruíbīn','Línzhōng','Yízé','Nánlǚ','Wúyì','Yìngzhōng'];
+const ratio=new Array(12);{let r=1,idx=0;for(let k=0;k<12;k++){ratio[idx]=r;r*=3/2;while(r>=2)r/=2;idx=(idx+7)%12}}
+/* each month has its pitch; the month of the winter solstice is 黃鐘 */
+const month=Math.floor(((ti-22+24)%24)/2)%12, base=110*ratio[month];
+$('#lu').textContent=`${LU[month]} ${LUP[month]}`;
+$('#lnote').textContent=`Tones are made live in your browser, tuned to ${LU[month]}, the ancient pitch of this month, with bronze-bell overtones. Nothing is downloaded.`;
+$('#kind').textContent=T.kind+' '+T.by+', '+T.with+'.';
+
+/* ---- content ---- */
+const YI=['listening to the land','repair and reuse','travel that brings benefit','work with many hands','pure sources: fresh air, the market, old practice','taking care of things','slow walking','asking what can last'];
+const JI=['business as usual','walls where channels are needed','distraction','waste','being seen everywhere','acting without need'];
+$('#yi').innerHTML=YI.map(x=>`<li>${esc(x)}</li>`).join('');$('#ji').innerHTML=JI.map(x=>`<li>${esc(x)}</li>`).join('');
+const cols=$('#cols');cols.style.setProperty('--n',T.steps.length);
+cols.innerHTML=T.steps.map(s=>`<div class="rv"><div><h2>${esc(s.t)}</h2><p>${esc(s.d)}</p>${pic(s.img==='glyph'?'portrait':s.img,'(max-width:860px) 90vw, 20vw')}</div><div class="zh v" aria-hidden="true">${s.zh}</div></div>`).join('');
+$('#letter').innerHTML=T.letter.map(l=>`<p class="rv">${esc(l)}</p>`).join('')+`<p class="sig rv">${esc(T.sign)}</p>`;
+$('#film').innerHTML=film('perf-cosmos','Watch the performance extract');
+$('#about').textContent=T.about;
+const EV=[[18,T.news[0]],[20,T.news[1]],[19,T.news[2]],[null,T.news[3]]];
+$('#year').innerHTML=TERMS.map((t,i)=>`<div class="${i===ti?'now':''} ${EV.some(e=>e[0]===i)?'ev':''}" title="${t[1]}">${t[0]}</div>`).join('');
+$('#events').innerHTML=T.news.map(n=>`<li><b>${esc(n[0])}</b>${esc(n[1])}</li>`).join('');
+const fol=()=>{$('#follow').innerHTML=S.follow?`<a class="follow" href="${esc(S.follow)}" target="_blank" rel="noopener">Follow what comes next</a>`:''};fol();addEventListener('yubu:settings',fol);
+$('#formats').innerHTML=T.formats.map(f=>`<li><b style="font-weight:500">${esc(f[0])}.</b> ${esc(f[1])}</li>`).join('');
+$('#facts').innerHTML=T.facts.map(f=>`<li><b style="font-weight:500">${esc(f[0])}</b> — ${esc(f[1])}</li>`).join('');
+$('#floor').textContent=T.tech.floor;
+['crew','bring','need'].forEach(k=>$('#'+k).innerHTML=T.tech[k].map(x=>`<li>${esc(x)}</li>`).join(''));
+$('#bio').textContent=T.bio;$('#ai').textContent=T.ai;
+$('#credits').innerHTML=T.credits.map(f=>`<li>${esc(f[1])} <span style="color:var(--dim)">· ${esc(f[0])}</span></li>`).join('');
+boot(4);
+const g=new Glyph($('#g'),{color:night?'#e6ebee':'#18242c',mode:'loop',fps:7});
+
+/* ---- bells ---- */
+let ac=null,master,an,buf,playing=false,timer=0,drone=[];
+const PENTA=[0,2,4,7,9]; /* 宮 商 角 徵 羽 as steps of the twelve */
+function f(step,oct=0){const k=month+step;return 110*ratio[k%12]*Math.pow(2,Math.floor(k/12)+oct)}
+function bell(freq,t,vel){[[1,1,4.5],[2.76,.45,2.2],[5.4,.22,1.2],[8.93,.08,.6],[1.007,.5,5]].forEach(([m,a,dur])=>{
+  const o=ac.createOscillator(),gn=ac.createGain();o.type='sine';o.frequency.value=freq*m;
+  gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(a*vel,t+.006);gn.gain.exponentialRampToValueAtTime(.0001,t+dur*(1.6-Math.min(1,freq/900)));
+  o.connect(gn).connect(master);o.start(t);o.stop(t+dur*1.7)})}
+function strike(){if(!playing)return;const step=PENTA[Math.random()*5|0],oct=Math.random()<.3?1:Math.random()<.2?-1:0;
+  const fr=f(step,oct+1),t=ac.currentTime+.02;bell(fr,t,.16+Math.random()*.1);
+  if(Math.random()<.35)bell(fr*(step===0?1.5:1.25),t+.9+Math.random()*.8,.09);
+  const k=(month+step)%12;$('#lu').textContent=`${LU[k]} ${LUP[k]}`;
+  timer=setTimeout(strike,2600+Math.random()*4200/Math.max(.25,S.speed))}
+function start(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();
+  const dl=ac.createDelay(2),fb=ac.createGain(),lp=ac.createBiquadFilter();dl.delayTime.value=.73;fb.gain.value=.38;lp.type='lowpass';lp.frequency.value=2400;
+  an=ac.createAnalyser();an.fftSize=256;buf=new Uint8Array(an.fftSize);
+  master.connect(ac.destination);master.connect(dl);dl.connect(lp).connect(fb).connect(dl);lp.connect(ac.destination);master.connect(an)}
+  ac.resume();master.gain.setTargetAtTime(S.volume*.55,ac.currentTime,.4);playing=true;
+  drone=[[f(0,0),.05],[f(7,0),.028],[f(0,-1),.04]].map(([fr,a])=>{const o=ac.createOscillator(),gn=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();
+    o.frequency.value=fr;l.frequency.value=.05+Math.random()*.08;lg.gain.value=a*.5;l.connect(lg).connect(gn.gain);gn.gain.value=0;gn.gain.setTargetAtTime(a,ac.currentTime,3);
+    o.connect(gn).connect(master);o.start();l.start();return[o,l,gn]});
+  strike()}
+function stop(){playing=false;clearTimeout(timer);if(!ac)return;master.gain.setTargetAtTime(0,ac.currentTime,.6);drone.forEach(([o,l])=>{o.stop(ac.currentTime+3);l.stop(ac.currentTime+3)});drone=[]}
+const btn=$('#listen');btn.onclick=()=>{try{playing?stop():start()}catch(e){$('#lnote').textContent='Sound could not start in this browser.'}
+  btn.classList.toggle('on',playing);$('span',btn).textContent=playing?'Stop the bells':'Listen to the bells of this month'};
+addEventListener('yubu:settings',()=>{if(ac&&playing)master.gain.setTargetAtTime(S.volume*.55,ac.currentTime,.3)});
+/* the pictogram breathes with the sound */
+const disc=$('#g');(function loop(){if(an&&playing){an.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));disc.style.transform=`scale(${1+m/128*.35*S.motion})`}else disc.style.transform='';requestAnimationFrame(loop)})();
+}
+</script>
+</body>
+</html>
