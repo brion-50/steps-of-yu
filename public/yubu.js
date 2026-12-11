@@ -87,11 +87,13 @@ function pic(k,sizes='100vw',cls='',eager=false){const m=IMG[k]||IMG.pigment;
   return `<div class="ph ${cls}" style="background-image:url(${m.q})"><img class="media" src="img/${k}-${m.s[1]||m.s[0]}.webp" srcset="${set}" sizes="${sizes}" width="${m.w}" height="${m.h}" alt="${esc(ALT[k]||'')}" ${eager?'fetchpriority="high"':'loading="lazy"'} decoding="async"></div>`}
 
 /* ================= settings: shared in the page when possible ================= */
-const DEF={video:'https://www.youtube.com/watch?v=FOhMcdtq3lA',follow:'',play:'auto',hero:'portrait',fill:'water',tone:'',
+const DEF={cfgv:2,video:'https://www.youtube.com/watch?v=FOhMcdtq3lA',follow:'',play:'auto',hero:'portrait',fill:'water',tone:'',
   grain:.4,motion:1,light:1,warm:0,text:1,speed:1,slides:{},text:{},del:{},edge:'smooth',style:{},styles:{},pos:{},extra:{},type:null,typesets:{},versions:[],frames:null,font:null};
 const LKEY='yubu.flood.v2';
+/* settings saved before the video could play in the page kept the old default ('link'); move them to the new one once */
+function upgrade(c){if(!c.cfgv||c.cfgv<2){if(c.play==='link')c.play='auto';c.cfgv=2}return c}
 let C=structuredClone(DEF);
-try{Object.assign(C,JSON.parse(localStorage.getItem(LKEY)||'{}'))}catch(e){}
+try{const raw=JSON.parse(localStorage.getItem(LKEY)||'null');if(raw)Object.assign(C,upgrade(raw))}catch(e){}
 /* where saving goes: inside Claude (the page's own store), on the Cloudflare site (the Worker), or only this browser */
 const MODE=window.claude&&window.claude.use?'claude':/^https?:/.test(location.protocol)?'site':'local';
 const blobURL=id=>(MODE==='claude'?'/_blob/':'/blob/')+encodeURIComponent(id);
@@ -103,12 +105,12 @@ const Store={doc:null,assets:null,shared:false,ready:false,rev:0,editor:false,st
         const db=await wait(claude.use('db').catch(()=>null),15000);
         if(db){this.doc=db.doc('site/config');const snap=await wait(this.doc.get(),10000);
           if(snap&&!(snap.metadata&&snap.metadata.fromCache&&!snap.exists)){this.shared=true;this.editor=true;this.status='Saved in the page, for everyone';
-            if(snap.exists&&snap.data()){C=Object.assign(structuredClone(DEF),JSON.parse(JSON.stringify(snap.data())));onLoad&&onLoad()}}}}
+            if(snap.exists&&snap.data()){C=Object.assign(structuredClone(DEF),upgrade(JSON.parse(JSON.stringify(snap.data()))));onLoad&&onLoad()}}}}
       else if(MODE==='site'){
         const r=await wait(fetch('/api/config',{cache:'no-store',credentials:'same-origin'}),10000);
         if(r&&r.ok){const j=await r.json();this.rev=j.rev|0;this.editor=!!j.editor;this.shared=this.editor;
           this.status=this.editor?'Saved on the site, for everyone':'Changes stay in this browser. Log in to save them for everyone.';
-          if(j.data){C=Object.assign(structuredClone(DEF),j.data);onLoad&&onLoad()}}}
+          if(j.data){C=Object.assign(structuredClone(DEF),upgrade(j.data));onLoad&&onLoad()}}}
     }catch(e){}
     this.ready=true;statusLine()},
   canUpload(){return this.shared&&(MODE==='site'||!!this.assets)},
@@ -420,7 +422,7 @@ function openMenu(){let d=$('#yubu-menu');if(!d){d=document.createElement('dialo
   const reopen=()=>{const top=d.scrollTop;openMenu();$('#yubu-menu').scrollTop=top};
   const snap=()=>{const c=JSON.parse(JSON.stringify(C));delete c.versions;return c};
   const keep=(name)=>{C.versions=C.versions||[];C.versions.unshift({name,at:Date.now(),data:snap()});if(C.versions.length>15)C.versions.length=15};
-  const loadState=(data)=>{const vs=C.versions;C=Object.assign(structuredClone(DEF),JSON.parse(JSON.stringify(data)));C.versions=vs;delete C.versions_;
+  const loadState=(data)=>{const vs=C.versions;C=Object.assign(structuredClone(DEF),upgrade(JSON.parse(JSON.stringify(data))));C.versions=vs;delete C.versions_;
     Store.save();applyVars();window.build&&build();loadFrames();loadFont()};
   $('#vsave',d).onclick=()=>{const n=$('#vname',d).value.trim()||new Date().toLocaleString('en-CA',{dateStyle:'medium',timeStyle:'short'});keep(n);Store.save();reopen()};
   $$('[data-vres]',d).forEach(b=>b.onclick=()=>{const v=C.versions[+b.dataset.vres];if(!v)return;keep('Before restoring “'+v.name+'”');loadState(v.data);reopen();$('#vnote').textContent='Restored “'+v.name+'”. The page as it was just before is saved as a version too.'});
