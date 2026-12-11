@@ -17,7 +17,10 @@
    COLOUR white paper at the door, then night water, white type, one pale teal. TYPE Instrument Serif + Inter, Plex Mono for measures.
    LAYOUT full screens that scroll freely; a full-screen film; a gallery with one text box; a quiet colophon. */
 :root{--ink:#f3f0ea;--dim:#b9b4aa;--teal:#9fd3c7;--paper:#f2efe9;--paper-ink:#1d2433}
-html{background:#070808}html.paper-top{background:#f2efe9}
+html{background:#070808;overscroll-behavior-y:none}html.paper-top{background:#f2efe9}
+body{overscroll-behavior-y:none}
+/* while the white opening fills the screen, the dark water behind it is switched off */
+html.hero-cover #water{visibility:hidden}
 /* paper above the top edge: what a bounce at the top shows, instead of the dark water behind */
 #topcap{position:absolute;left:0;right:0;top:-100vh;height:100vh;z-index:5;background:#f2efe9;pointer-events:none}
 html.water-top #topcap{background:#070808}
@@ -266,7 +269,7 @@ let hold;wk.addEventListener('pointerdown',()=>{hold=setTimeout(openMenu,800)});
 /* how far a section has travelled through the screen: 0 as it enters at the bottom, 1 as it leaves at the top */
 const pass=(el,a=.18,b=.78)=>{if(!el)return 0;const r=el.getBoundingClientRect();return clamp(((innerHeight-r.top)/(r.height+innerHeight)-a)/(b-a))};
 let raf=0;
-function onScroll(){raf=0;{const top=C.hero!=='water'&&!!$('.hero-p')&&scrollY<innerHeight*.6;document.documentElement.classList.toggle('paper-top',top);document.documentElement.classList.toggle('water-top',C.hero==='water');const tc=$('#tc');tc&&tc.setAttribute('content',top?'#f2efe9':'#070808')}
+function onScroll(){raf=0;{const top=C.hero!=='water'&&!!$('.hero-p')&&scrollY<innerHeight*.6;document.documentElement.classList.toggle('paper-top',top);document.documentElement.classList.toggle('water-top',C.hero==='water');{const hb=$('.hero-p');document.documentElement.classList.toggle('hero-cover',C.hero!=='water'&&!!hb&&hb.getBoundingClientRect().bottom>=innerHeight-2)}const tc=$('#tc');tc&&tc.setAttribute('content',top?'#f2efe9':'#070808')}
   const H=document.documentElement.scrollHeight-innerHeight;drawWalk(clamp(scrollY/Math.max(1,H)));
   if(pins.river){const p=pass(pins.river);glyphs.river&&glyphs.river.set(p);$$('.river .cap p').forEach((e,i)=>e.classList.toggle('on',p>=i/3-.02&&p>.04))}
   if(pins.square)drawBoard(pass(pins.square,.2,.7));}
