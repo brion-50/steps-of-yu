@@ -88,7 +88,7 @@ function pic(k,sizes='100vw',cls='',eager=false){const m=IMG[k]||IMG.pigment;
 
 /* ================= settings: shared in the page when possible ================= */
 const DEF={video:'https://www.youtube.com/watch?v=FOhMcdtq3lA',follow:'',play:'link',hero:'portrait',fill:'water',tone:'',
-  grain:.4,motion:1,light:1,warm:0,text:1,speed:1,slides:{},text:{},frames:null,font:null};
+  grain:.4,motion:1,light:1,warm:0,text:1,speed:1,slides:{},text:{},del:{},edge:'smooth',frames:null,font:null};
 const LKEY='yubu.flood.v2';
 let C=structuredClone(DEF);
 try{Object.assign(C,JSON.parse(localStorage.getItem(LKEY)||'{}'))}catch(e){}
@@ -135,7 +135,7 @@ const Store={doc:null,assets:null,shared:false,ready:false,rev:0,editor:false,st
 function statusLine(){$$('.save-status').forEach(e=>e.textContent=Store.ready?Store.status:'Connecting…')}
 const tx=(k,d)=>C.text&&C.text[k]!=null?C.text[k]:d;
 /* an editable text element */
-const E=(tag,k,d,cls='')=>`<${tag} data-e="${k}" class="${cls}">${esc(tx(k,d))}</${tag}>`;
+const E=(tag,k,d,cls='')=>C.del&&C.del[k]?'':`<${tag} data-e="${k}" class="${cls}">${esc(tx(k,d))}</${tag}>`;
 const slideCfg=(id,def)=>Object.assign({on:true,img:def.img,amp:def.amp??1,dim:def.dim??1},C.slides[id]||{});
 function applyVars(){const r=document.documentElement.style;
   ['grain','motion','light','warm','text'].forEach(k=>r.setProperty('--'+k,C[k]));}
@@ -203,9 +203,37 @@ function reveal(root=document){$$('.rv:not(.in)',root).forEach(el=>rvIO?rvIO.obs
 /* ================= edit mode ================= */
 function setEditing(on){document.body.classList.toggle('editing',on);
   $$('[data-e]').forEach(el=>{if(on){try{el.contentEditable='plaintext-only'}catch(e){el.contentEditable='true'}if(el.contentEditable!=='plaintext-only')el.contentEditable='true';el.spellcheck=true}else el.removeAttribute('contenteditable')});
+  $$('.ed-x').forEach(b=>b.remove());
+  if(on){
+    $$('[data-slide]').forEach(sec=>{const b=document.createElement('button');b.type='button';b.className='ed-x ed-sec';b.textContent='× Remove section';
+      b.onclick=()=>{const id=sec.dataset.slide,prev=C.slides[id]?{...C.slides[id]}:null;C.slides[id]={...(C.slides[id]||{}),on:false};
+        commit('Section removed',()=>{if(prev)C.slides[id]=prev;else delete C.slides[id]})};sec.appendChild(b);
+      [['↑',-1,'Move this section up'],['↓',1,'Move this section down']].forEach(([t,dir,l],k)=>{const m=document.createElement('button');m.type='button';m.className='ed-x ed-mv';m.style.left=(178+k*44)+'px';m.textContent=t;m.setAttribute('aria-label',l);m.title=l;
+        m.onclick=()=>{const before=window.fullOrder(),id=sec.dataset.slide;if(!window.moveSlide(id,dir))return;Store.save();window.build&&build();
+          const again=$(`[data-slide="${id}"]`);again&&again.scrollIntoView({block:'start'})};sec.appendChild(m)})});
+    $$('[data-gal]').forEach(ph=>{const b=document.createElement('button');b.type='button';b.className='ed-x ed-img';b.textContent='×';b.setAttribute('aria-label','Remove this photo');
+      b.onclick=()=>{const list=window.galleryList(),i=+ph.dataset.gal,before=list.slice();list.splice(i,1);C.slides.behind={...(C.slides.behind||{}),gallery:list};
+        commit('Photo removed',()=>{C.slides.behind.gallery=before})};ph.appendChild(b)});
+  }
   let bar=$('#editbar');
-  if(on&&!bar){bar=document.createElement('div');bar.id='editbar';bar.innerHTML=`<b>Editing text</b><span class="save-status"></span><button type="button" id="edone">Done</button>`;document.body.appendChild(bar);$('#edone').onclick=()=>setEditing(false);statusLine()}
+  if(on&&!bar){bar=document.createElement('div');bar.id='editbar';bar.innerHTML=`<b>Editing</b><span class="save-status"></span><button type="button" id="edone">Done</button>`;document.body.appendChild(bar);$('#edone').onclick=()=>setEditing(false);statusLine()}
   if(!on&&bar)bar.remove()}
+/* remove, then offer undo */
+function commit(msg,undo){Store.save();applyVars();window.build&&build();
+  let t=$('#edtoast');if(!t){t=document.createElement('div');t.id='edtoast';document.body.appendChild(t)}
+  t.innerHTML=`<span>${esc(msg)}. You can bring it back in settings.</span><button type="button">Undo</button>`;t.classList.add('on');
+  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),7000);
+  $('button',t).onclick=()=>{undo();Store.save();applyVars();window.build&&build();t.classList.remove('on')}}
+let delT=null;
+function placeDelT(){if(!delT||!delT._el)return;const r=delT._el.getBoundingClientRect();delT.style.top=Math.max(8,r.top-34)+'px';delT.style.left=Math.min(innerWidth-130,Math.max(8,r.right-120))+'px'}
+document.addEventListener('focusin',e=>{const el=e.target.closest&&e.target.closest('[data-e]');if(!el||!document.body.classList.contains('editing'))return;
+  if(!delT){delT=document.createElement('button');delT.type='button';delT.id='ed-deltext';delT.textContent='× Remove text';document.body.appendChild(delT);
+    delT.addEventListener('mousedown',ev=>ev.preventDefault());
+    delT.onclick=()=>{const k=delT._el&&delT._el.dataset.e;if(!k)return;C.del=C.del||{};C.del[k]=true;delT.style.display='none';
+      commit('Text removed',()=>{delete C.del[k]})}}
+  delT._el=el;delT.style.display='block';placeDelT()});
+document.addEventListener('focusout',e=>{if(delT&&e.target.closest&&e.target.closest('[data-e]'))setTimeout(()=>{if(!document.activeElement||!document.activeElement.closest('[data-e]'))delT.style.display='none'},150)});
+addEventListener('scroll',placeDelT,{passive:true});
 let editT=0;
 document.addEventListener('input',e=>{const el=e.target.closest&&e.target.closest('[data-e]');if(!el||!document.body.classList.contains('editing'))return;
   clearTimeout(editT);editT=setTimeout(()=>{C.text=C.text||{};C.text[el.dataset.e]=el.innerText.replace(/\n{3,}/g,'\n\n').trim();Store.save()},500)});
@@ -227,8 +255,11 @@ function openMenu(){let d=$('#yubu-menu');if(!d){d=document.createElement('dialo
    <h3>Opening</h3>
    <label>First screen<select name="hero">${opt('portrait',C.hero,'Portrait with cello, white background')}${opt('water',C.hero,'Water title (the earlier first page)')}</select></label>
    <h3>Slides</h3>
-   <p class="note">Show or hide each slide, change its photo, and how much the water ripples over it.</p>
-   <div class="slides">${SLIDES.map(s=>{const c=slideCfg(s.id,s);return `<fieldset data-sid="${s.id}"><legend><label class="chk"><input type="checkbox" data-k="on" ${c.on?'checked':''}> ${esc(s.label)}</label></legend>
+   <p class="note">Show or hide each slide, move it up or down, change its photo, and how much the water ripples over it.</p>
+   <label>Between scenes (page default)<select name="edge">${opt('smooth',C.edge||'smooth','Smooth fade')}${opt('cut',C.edge,'Hard cut')}${opt('line',C.edge,'Hard cut with a thin line')}</select></label>
+   <div class="btns"><button type="button" id="unorder">Back to the original order</button></div>
+   <div class="slides">${(window.slideOrder?window.slideOrder().map(id=>SLIDES.find(x=>x.id===id)).filter(Boolean):SLIDES).map(s=>{const c=slideCfg(s.id,s);return `<fieldset data-sid="${s.id}"><legend><label class="chk"><input type="checkbox" data-k="on" ${c.on?'checked':''}> ${esc(s.label)}</label><span class="mv"><button type="button" data-mv="-1" aria-label="Move up">↑</button><button type="button" data-mv="1" aria-label="Move down">↓</button></span></legend>
+     ${s.id==='hero'?'':`<label>How it meets the scene above<select data-k="edge">${opt('',c.edge||'','Page default')}${opt('smooth',c.edge,'Smooth fade')}${opt('cut',c.edge,'Hard cut')}${opt('line',c.edge,'Hard cut with a thin line')}</select></label>`}
      ${s.fixedImg?'':`<label>Key photo<select data-k="img">${PHOTOS.map(p=>opt(p,c.img,p)).join('')}</select></label>`}
      ${s.id==='behind'?`<label>Gallery photos, in order (names separated by commas)<input type="text" data-k="gallery" value="${esc((c.gallery||['process','pigment','perf-wide','glyph','lumen','perf-bloom']).join(', '))}"></label><p class="note">Choose from: ${PHOTOS.join(', ')}</p>`:''}
      ${s.noWater?'':`<label>Ripple<span class="row"><input type="range" data-k="amp" min="0" max="2.5" step=".05" value="${c.amp}"><output>${(+c.amp).toFixed(2)}</output></span></label>
@@ -245,7 +276,8 @@ function openMenu(){let d=$('#yubu-menu');if(!d){d=document.createElement('dialo
    <h3>Display</h3>
    ${RANGES.map(([k,l,a,b,st])=>`<label>${l}<span class="row"><input type="range" name="${k}" min="${a}" max="${b}" step="${st}" value="${C[k]}"><output>${(+C[k]).toFixed(2)}</output></span></label>`).join('')}
    <h3>Text</h3>
-   <div class="btns"><button type="button" id="edit">Edit text on the page</button><button type="button" id="untext">Undo all text edits</button></div>
+   <div class="btns"><button type="button" id="edit">Edit text on the page</button><button type="button" id="untext">Undo all text edits</button><button type="button" id="undel">Bring back removed text${C.del&&Object.keys(C.del).length?' ('+Object.keys(C.del).length+')':''}</button></div>
+   <p class="note">Removed sections come back with their checkbox under Slides; removed photos come back by adding their names to the gallery list.</p>
    <div class="btns"><button type="button" id="copy">Copy settings</button><button type="button" id="reset">Reset everything</button></div>
    <p class="note">Shortcuts: Cmd/Ctrl + Shift + M for this panel, Cmd/Ctrl + Shift + E to edit text. You can also hold the small square in the corner.</p>
    <p class="note">Earlier sketches: <a href="handscroll.html">handscroll</a> · <a href="squares.html">nine squares</a> · <a href="compass.html">compass</a> · <a href="almanac.html">almanac</a></p>
@@ -255,6 +287,7 @@ function openMenu(){let d=$('#yubu-menu');if(!d){d=document.createElement('dialo
   f.addEventListener('input',e=>{const t=e.target;
     if(t.dataset.k){const sid=t.closest('fieldset').dataset.sid;C.slides[sid]=C.slides[sid]||{};
       if(t.dataset.k==='gallery'){const g=t.value.split(/[\s,]+/).filter(x=>PHOTOS.includes(x));if(!g.length)return;C.slides[sid].gallery=g;return rebuild()}
+      if(t.dataset.k==='edge'&&!t.value){delete C.slides[sid].edge;return rebuild()}
       C.slides[sid][t.dataset.k]=t.type==='checkbox'?t.checked:t.type==='range'?+t.value:t.value;
       if(t.type==='range'){t.nextElementSibling.value=(+t.value).toFixed(2);Store.save();return}
       return rebuild()}
@@ -276,7 +309,10 @@ function openMenu(){let d=$('#yubu-menu');if(!d){d=document.createElement('dialo
     if(Store.canUpload()){try{C.font=await Store.upload(x);Store.save()}catch(_){await idbSet('font2',x)}}else await idbSet('font2',x);loadFont()};
   $('#fontx',d).onclick=async()=>{C.font=null;Store.save();await idbSet('font2',null);loadFont()};
   $('#edit',d).onclick=()=>{d.close();setEditing(true)};
+  $$('[data-mv]',d).forEach(b=>b.onclick=()=>{const sid=b.closest('fieldset').dataset.sid,top=d.scrollTop;if(window.moveSlide(sid,+b.dataset.mv)){Store.save();window.build&&build();openMenu();$('#yubu-menu').scrollTop=top}});
+  $('#unorder',d).onclick=()=>{delete C.order;Store.save();window.build&&build();const top=d.scrollTop;openMenu();$('#yubu-menu').scrollTop=top};
   $('#untext',d).onclick=()=>{C.text={};rebuild()};
+  $('#undel',d).onclick=e=>{C.del={};rebuild();e.target.textContent='Bring back removed text'};
   $('#copy',d).onclick=async e=>{try{await navigator.clipboard.writeText(JSON.stringify(C,null,1));e.target.textContent='Copied'}catch(_){e.target.textContent='Copy not allowed here'}};
   $('#reset',d).onclick=()=>{const keep={frames:C.frames,font:C.font};C=Object.assign(structuredClone(DEF),keep);rebuild();d.close();openMenu()};
   d.show();d.querySelector('.x').onclick=e=>{e.preventDefault();d.close()}}

@@ -47,7 +47,11 @@ main{position:relative;z-index:1}
 .hero-p h1{font:400 clamp(54px,8vw,124px)/.9 "Instrument Serif",serif;margin:0;letter-spacing:-.01em}
 .hero-p p{margin:.7em 0 0;font-size:16.5px;color:#3c4456}
 .hero-p .by{font-size:14px;color:#5a6172}
-.hero-p .fade{position:absolute;left:0;right:0;bottom:0;height:12svh;background:linear-gradient(#07080800,#070808);opacity:.0}
+.hero-p .fade{position:absolute;left:0;right:0;bottom:0;height:22svh;background:linear-gradient(#07080800,#070808);opacity:0;pointer-events:none}
+/* how scenes meet: smooth fade, hard cut, or a thin line */
+.hero-p[data-out=smooth] .fade{opacity:1}
+[data-edge=line]{border-top:1px solid #ffffff59}
+.hero-p[data-out=line]{border-bottom:1px solid #ffffff59}
 @media(max-width:760px){
  .hero-p{height:auto;min-height:0;display:flex;flex-direction:column}
  .hero-p .frame{position:relative;left:auto;top:auto;transform:none;width:100%;height:auto;aspect-ratio:3/2}
@@ -142,6 +146,7 @@ body.editing .filmfull .fcap{pointer-events:auto}
 <style>
 /* colophon */
 .calm{position:relative;z-index:1;background:linear-gradient(#07080800,#070808 30svh);padding:30svh max(6vw,18px) 110px}
+.calm[data-edge=cut],.calm[data-edge=line]{background:#070808;padding-top:16svh}
 .cgrid{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,60px)}
 .calm h2{font:400 clamp(30px,3.4vw,44px)/1.05 "Instrument Serif",serif;margin:0 0 .6em}
 .calm h3{font-weight:500;font-size:14px;color:var(--teal);margin:1.6em 0 .4em}
@@ -173,11 +178,21 @@ window.SLIDES=[
  {id:'calm',label:'Details and credits',img:'portrait',amp:.3,dim:.5}
 ];
 const DEFS=Object.fromEntries(SLIDES.map(s=>[s.id,s]));
+/* the order of the scenes: your own order if you've moved any, otherwise the default */
+const ORDER0=['hero','intro','film','letter','river','s0','s2','s3','square','s4','opening','behind','calm'];
+window.fullOrder=()=>{const o=(Array.isArray(C.order)?C.order:ORDER0).filter(id=>DEFS[id]);ORDER0.forEach(id=>{if(!o.includes(id))o.push(id)});return o};
+window.slideOrder=()=>{let o=window.fullOrder();if(C.hero==='water'){o=o.filter(id=>id!=='hero');if(!Array.isArray(C.order))o=['opening',...o.filter(id=>id!=='opening')]}return o};
+/* move a scene up (-1) or down (+1) past the next scene that is showing */
+window.moveSlide=(id,dir)=>{const o=window.fullOrder(),shown=window.slideOrder().filter(x=>slideCfg(x,DEFS[x]).on);
+  const i=shown.indexOf(id),j=i+dir;if(i<0||j<0||j>=shown.length)return false;
+  const a=o.indexOf(id),b=o.indexOf(shown[j]);[o[a],o[b]]=[o[b],o[a]];C.order=o;return true};
+window.edgeOf=id=>(C.slides[id]&&C.slides[id].edge)||C.edge||'smooth';
+window.galleryList=()=>((C.slides.behind&&C.slides.behind.gallery)||['process','pigment','perf-wide','glyph','lumen','perf-bloom']).slice();
 const tex=id=>slideCfg(id,DEFS[id]).img;
 const L=(k,d)=>E('p',k,d);
 
 const R={
- hero:()=>`<header class="hero-p" data-slide="hero" data-tex="${tex('intro')}"><div class="frame">${pic('portrait-clean','max(100vw,150vh)','',true)}<canvas class="hg" id="hg" aria-hidden="true"></canvas></div>
+ hero:()=>`<header class="hero-p" data-slide="hero" data-tex="${tex('intro')}"><div class="frame">${pic('portrait-clean','max(100vw,150vh)','',true)}<canvas class="hg" id="hg" aria-hidden="true"></canvas></div><div class="fade"></div>
    <div class="ttl">${E('h1','hero.title','Steps of Yu')}${E('p','hero.sub',T.kind)}${E('p','hero.by',T.by+' · with Paloma Dawkins','by')}</div></header>`,
  opening:()=>`<section class="screen opening" data-slide="opening" data-tex="${tex('opening')}"><div class="zh">禹步</div><canvas id="og" aria-hidden="true"></canvas>
    ${E(C.hero==='water'?'h1':'div','open.title','Steps of Yu','h1')}${E('p','open.kind',T.kind)}${E('p','open.by','Fili 周 Gibbons · with Paloma Dawkins')}</section>`,
@@ -202,13 +217,13 @@ const R={
    ${L('sq.p2','In Daoist ritual, the steps of Yu are walked through these nine palaces in the order of their numbers, to bring the body into line with heaven and earth.')}
    ${L('sq.p3','In the performance, the floor projection is this square. Walking it is the score.')}
    <p class="sum mono">4 9 2 · 3 5 7 · 8 1 6 — every line makes 15</p></div></div></section>`,
- behind:()=>{const G=(C.slides.behind&&C.slides.behind.gallery)||['process','pigment','perf-wide','glyph','lumen','perf-bloom'];
+ behind:()=>{const G=window.galleryList();
    return `<section class="behind" data-slide="behind" data-tex="${tex('behind')}"><div class="bgrid">
    <div class="btext rv">${E('h2','bh.t','Behind the scenes')}
     ${E('p','bh.p0','The images are made live. Paint is dropped into water on a tempered glass table, and a camera underneath films it and sends it straight to the projectors. Each image lasts a few seconds; nothing is pre-rendered, so every night the flood is different.')}
     ${E('p','bh.p1','Over the water-paintings come live composites of photographs of leaves and brushed pictograms.')}
     ${E('p','bh.p2','The room has a back projection and a square floor projection, the painting table at the side, the cello at the centre, and four speakers around the audience.')}</div>
-   <div class="gal rv">${G.map(k=>pic(k,'(max-width:900px) 50vw, 40vw')).join('')}</div></div></section>`},
+   <div class="gal rv">${G.map((k,i)=>pic(k,'(max-width:900px) 50vw, 40vw').replace('<div class="ph','<div data-gal="'+i+'" class="ph')).join('')}</div></div></section>`},
  calm:()=>`<section class="calm" data-slide="calm" data-tex="${tex('calm')}"><div class="cgrid">
    <div class="rv">${E('h2','c.about','About')}${E('p','c.aboutd',T.about)}</div>
    <div class="rv">${E('h2','c.ways','Ways to show it')}<ul>${T.formats.map((f,i)=>`<li>${E('b','c.f'+i+'k',f[0])}${E('span','c.f'+i+'v',f[1])}</li>`).join('')}</ul><h3>Recent steps</h3><ul>${T.news.map((f,i)=>`<li>${E('b','c.n'+i+'k',f[0])}${E('span','c.n'+i+'v',f[1])}</li>`).join('')}</ul></div>
@@ -218,11 +233,11 @@ const R={
 
 let secs=[],pins={},glyphs={};
 window.build=function(){
-  const order=C.hero==='water'?['opening','intro','film','letter','river','s0','s2','s3','square','s4','behind','calm']:['hero','intro','film','letter','river','s0','s2','s3','square','s4','opening','behind','calm'];
-  const on=order.filter(id=>slideCfg(id,DEFS[id]).on);
+  const on=window.slideOrder().filter(id=>slideCfg(id,DEFS[id]).on);
   $('#root').innerHTML=on.map(id=>id[0]==='s'&&id.length===2?R.step(+id[1],id):R[id]()).join('');
   $('#follow')&&($('#follow').innerHTML=/^https:\/\//.test(C.follow)?`<a href="${esc(C.follow)}" target="_blank" rel="noopener">Follow what comes next</a>`:'');
   secs=$$('[data-slide]');
+  secs.forEach((sec,k)=>{if(k>0)sec.dataset.edge=edgeOf(sec.dataset.slide);const nx=secs[k+1];if(nx)sec.dataset.out=edgeOf(nx.dataset.slide)});
   glyphs={};
   if($('#hg'))glyphs.hero=new Glyph($('#hg'),{color:'#1d2a44',mode:'loop',fps:8,fill:'tex'});
   if($('#og'))glyphs.open=new Glyph($('#og'),{color:'#f3f0ea',mode:'loop',fps:9});
@@ -326,7 +341,7 @@ function frame(now){const dt=Math.min(50,now-last);last=now;t+=dt/1000*C.motion;
   const r=sa.getBoundingClientRect(),f=clamp((mid-r.top)/Math.max(1,r.height));
   const a=sa.dataset.tex,b=sb.dataset.tex;load(a);load(b);secs[i+2]&&load(secs[i+2].dataset.tex);
   const ca=slideCfg(sa.dataset.slide,DEFS[sa.dataset.slide]||{}),cb=slideCfg(sb.dataset.slide,DEFS[sb.dataset.slide]||{});
-  let mv=clamp((f-.55)/.45);mv=mv*mv*(3-2*mv);
+  let mv=clamp((f-.55)/.45);mv=mv*mv*(3-2*mv);if(edgeOf(sb.dataset.slide)!=='smooth')mv=0;
   /* the flood rises to the middle of the page, then is led into channels; each slide scales it */
   const flood=Math.pow(Math.sin(Math.PI*clamp(P*1.15)),1.4),chan=clamp((P-.5)/.4);
   const want=(.04+.22*flood)*(ca.amp+(cb.amp-ca.amp)*mv);lerpAmp+=(want-lerpAmp)*.08;
