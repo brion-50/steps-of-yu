@@ -87,8 +87,8 @@ function pic(k,sizes='100vw',cls='',eager=false){const m=IMG[k]||IMG.pigment;
   return `<div class="ph ${cls}" style="background-image:url(${m.q})"><img class="media" src="img/${k}-${m.s[1]||m.s[0]}.webp" srcset="${set}" sizes="${sizes}" width="${m.w}" height="${m.h}" alt="${esc(ALT[k]||'')}" ${eager?'fetchpriority="high"':'loading="lazy"'} decoding="async"></div>`}
 
 /* ================= settings: shared in the page when possible ================= */
-const DEF={video:'https://www.youtube.com/watch?v=FOhMcdtq3lA',follow:'',play:'link',hero:'portrait',fill:'water',tone:'',
-  grain:.4,motion:1,light:1,warm:0,text:1,speed:1,slides:{},text:{},del:{},edge:'smooth',frames:null,font:null};
+const DEF={video:'https://www.youtube.com/watch?v=FOhMcdtq3lA',follow:'',play:'auto',hero:'portrait',fill:'water',tone:'',
+  grain:.4,motion:1,light:1,warm:0,text:1,speed:1,slides:{},text:{},del:{},edge:'smooth',style:{},styles:{},pos:{},extra:{},type:null,typesets:{},versions:[],frames:null,font:null};
 const LKEY='yubu.flood.v2';
 let C=structuredClone(DEF);
 try{Object.assign(C,JSON.parse(localStorage.getItem(LKEY)||'{}'))}catch(e){}
@@ -138,7 +138,10 @@ const tx=(k,d)=>C.text&&C.text[k]!=null?C.text[k]:d;
 const E=(tag,k,d,cls='')=>C.del&&C.del[k]?'':`<${tag} data-e="${k}" class="${cls}">${esc(tx(k,d))}</${tag}>`;
 const slideCfg=(id,def)=>Object.assign({on:true,img:def.img,amp:def.amp??1,dim:def.dim??1},C.slides[id]||{});
 function applyVars(){const r=document.documentElement.style;
-  ['grain','motion','light','warm','text'].forEach(k=>r.setProperty('--'+k,C[k]));}
+  ['grain','motion','light','warm'].forEach(k=>r.setProperty('--'+k,C[k]));r.setProperty('--text',1);
+  const t=typeof typeNow==='function'?typeNow():{display:'Instrument Serif',body:'Inter',kd:1,kb:1};
+  r.setProperty('--f-display',FONTS[t.display]||FONTS['Instrument Serif']);r.setProperty('--f-body',FONTS[t.body]||FONTS.Inter);
+  r.setProperty('--kd',t.kd||1);r.setProperty('--kb',t.kb||1);}
 
 /* ================= video ================= */
 function vidInfo(u){u=String(u||'').trim();let m;
@@ -147,7 +150,8 @@ function vidInfo(u){u=String(u||'').trim();let m;
   return{href:/^https:\/\//.test(u)?u:'#',embed:''}}
 function film(img,label){const v=vidInfo(C.video);
   const inner=`${pic(img,'(max-width:900px) 100vw, 60vw')}<span class="play"><i></i><span>${esc(label)}</span></span>`;
-  return C.play==='embed'&&v.embed?`<button class="film" type="button" data-embed="${esc(v.embed)}">${inner}</button>`:`<a class="film" href="${esc(v.href)}" target="_blank" rel="noopener">${inner}</a>`}
+  const embed=v.embed&&(C.play==='embed'||(C.play==='auto'&&MODE==='site'));
+  return embed?`<button class="film" type="button" data-embed="${esc(v.embed)}">${inner}</button>`:`<a class="film" href="${esc(v.href)}" target="_blank" rel="noopener">${inner}</a>`}
 document.addEventListener('click',e=>{const b=e.target.closest('button.film');if(b&&!document.body.classList.contains('editing'))b.innerHTML=`<iframe src="${esc(b.dataset.embed)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="Steps of Yu video"></iframe>`});
 
 /* ================= the pictogram ================= */
@@ -200,48 +204,127 @@ function grain(){const c=document.createElement('canvas');c.width=c.height=180;c
 const rvIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rvIO.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'}):null;
 function reveal(root=document){$$('.rv:not(.in)',root).forEach(el=>rvIO?rvIO.observe(el):el.classList.add('in'))}
 
+/* ================= type: fonts, page-wide type sets, named text styles ================= */
+const FONTS={'Instrument Serif':'"Instrument Serif",serif','Inter':'Inter,system-ui,sans-serif','EB Garamond':'"EB Garamond",Georgia,serif','Cormorant Garamond':'"Cormorant Garamond",Georgia,serif','IBM Plex Sans':'"IBM Plex Sans",system-ui,sans-serif','IBM Plex Mono':'"IBM Plex Mono",ui-monospace,monospace','Hanken Grotesk':'"Hanken Grotesk",system-ui,sans-serif','Noto Serif TC':'"Noto Serif TC",serif','Ancient (uploaded font)':'"YubuAncient","Noto Serif TC",serif'};
+const TYPESETS={'Cinema':{display:'Instrument Serif',body:'Inter',kd:1,kb:1},'Letter':{display:'Cormorant Garamond',body:'EB Garamond',kd:1.05,kb:1.06},'Drafting':{display:'IBM Plex Sans',body:'IBM Plex Sans',kd:.82,kb:.98},'Almanac':{display:'EB Garamond',body:'Hanken Grotesk',kd:.95,kb:1},'Ancient':{display:'Noto Serif TC',body:'Inter',kd:.85,kb:1}};
+const allSets=()=>Object.assign({},TYPESETS,C.typesets||{});
+const typeNow=()=>Object.assign({},TYPESETS.Cinema,C.type||{});
+/* the look of one text or element: its own settings, on top of a named style if it uses one */
+function styleOf(k){const own=(C.style||{})[k]||{};const base=own.ref&&C.styles&&C.styles[own.ref]?C.styles[own.ref]:{};return Object.assign({},base,own)}
+/* apply fonts, sizes, colours and moves to everything on the page */
+function applyLayout(){const wide=innerWidth>900;
+  $$('[data-e],[data-m]').forEach(el=>{const k=el.dataset.e||el.dataset.m,st=styleOf(k),pos=(C.pos||{})[k];
+    if(el.dataset.e){el.style.fontFamily=el.style.fontSize=el.style.fontWeight=el.style.fontStyle=el.style.textAlign=el.style.color='';
+      if(st.f&&FONTS[st.f])el.style.fontFamily=FONTS[st.f];
+      if(st.s&&st.s!==100){const base=parseFloat(getComputedStyle(el).fontSize)||16;el.style.fontSize=(base*st.s/100).toFixed(1)+'px'}
+      if(st.w)el.style.fontWeight=st.w;if(st.i)el.style.fontStyle='italic';if(st.a)el.style.textAlign=st.a;if(st.c)el.style.color=st.c}
+    else el.style.display=C.del&&C.del[k]?'none':'';
+    el.style.transform=wide&&pos&&(pos.x||pos.y)?`translate(${pos.x.toFixed(2)}vw,${pos.y.toFixed(2)}vh)`:''})}
+/* your own text boxes, added to a section */
+function renderExtras(){$$('[data-slide]').forEach(sec=>{const L=(C.extra||{})[sec.dataset.slide];if(!L||!L.length)return;
+  sec.insertAdjacentHTML('beforeend',L.map(x=>`<div class="xbox" data-e="${esc(x.k)}" style="left:${+x.x||8}%;top:${+x.y||40}%">${esc(tx(x.k,'New text'))}</div>`).join(''))})}
+
 /* ================= edit mode ================= */
-function setEditing(on){document.body.classList.toggle('editing',on);
-  $$('[data-e]').forEach(el=>{if(on){try{el.contentEditable='plaintext-only'}catch(e){el.contentEditable='true'}if(el.contentEditable!=='plaintext-only')el.contentEditable='true';el.spellcheck=true}else el.removeAttribute('contenteditable')});
+const editing=()=>document.body.classList.contains('editing');
+function setEditing(on,fromBuild){
+  if(!fromBuild){document.body.classList.toggle('editing',on);if(!on){tbHide();hdHide();editOff()}window.build&&build();return}
+  $$('[data-e]').forEach(el=>{try{el.contentEditable='plaintext-only'}catch(e){el.contentEditable='true'}if(el.contentEditable!=='plaintext-only')el.contentEditable='true';el.spellcheck=true});
   $$('.ed-x').forEach(b=>b.remove());
-  if(on){
-    $$('[data-slide]').forEach(sec=>{const b=document.createElement('button');b.type='button';b.className='ed-x ed-sec';b.textContent='× Remove section';
-      b.onclick=()=>{const id=sec.dataset.slide,prev=C.slides[id]?{...C.slides[id]}:null;C.slides[id]={...(C.slides[id]||{}),on:false};
-        commit('Section removed',()=>{if(prev)C.slides[id]=prev;else delete C.slides[id]})};sec.appendChild(b);
-      [['↑',-1,'Move this section up'],['↓',1,'Move this section down']].forEach(([t,dir,l],k)=>{const m=document.createElement('button');m.type='button';m.className='ed-x ed-mv';m.style.left=(178+k*44)+'px';m.textContent=t;m.setAttribute('aria-label',l);m.title=l;
-        m.onclick=()=>{const before=window.fullOrder(),id=sec.dataset.slide;if(!window.moveSlide(id,dir))return;Store.save();window.build&&build();
-          const again=$(`[data-slide="${id}"]`);again&&again.scrollIntoView({block:'start'})};sec.appendChild(m)})});
-    $$('[data-gal]').forEach(ph=>{const b=document.createElement('button');b.type='button';b.className='ed-x ed-img';b.textContent='×';b.setAttribute('aria-label','Remove this photo');
-      b.onclick=()=>{const list=window.galleryList(),i=+ph.dataset.gal,before=list.slice();list.splice(i,1);C.slides.behind={...(C.slides.behind||{}),gallery:list};
-        commit('Photo removed',()=>{C.slides.behind.gallery=before})};ph.appendChild(b)});
-  }
+  $$('[data-slide]').forEach(sec=>{const id=sec.dataset.slide,ctl=document.createElement('div');ctl.className='ed-x ed-ctl';
+    ctl.innerHTML=`<button type="button" data-a="hide">Hide</button><button type="button" data-a="up" aria-label="Move section up" title="Move section up">↑</button><button type="button" data-a="down" aria-label="Move section down" title="Move section down">↓</button><button type="button" data-a="add">+ Text</button>`;
+    ctl.onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a)return;
+      if(a==='hide'){const prev=C.slides[id]?{...C.slides[id]}:null;C.slides[id]={...(C.slides[id]||{}),on:false};commit('Section hidden',()=>{if(prev)C.slides[id]=prev;else delete C.slides[id]})}
+      if(a==='up'||a==='down'){if(!window.moveSlide(id,a==='up'?-1:1))return;Store.save();build();const again=$(`[data-slide="${id}"]`);again&&again.scrollIntoView({block:'start'})}
+      if(a==='add'){const r=sec.getBoundingClientRect(),y=clamp((innerHeight*.45-r.top)/r.height*100,3,92),k='x'+Date.now().toString(36);
+        C.extra=C.extra||{};(C.extra[id]=C.extra[id]||[]).push({k,x:8,y:+y.toFixed(1)});C.text=C.text||{};C.text[k]='New text';Store.save();build();
+        const el=$(`[data-e="${k}"]`);if(el){el.focus();const rg=document.createRange();rg.selectNodeContents(el);const sl=getSelection();sl.removeAllRanges();sl.addRange(rg)}}};
+    sec.appendChild(ctl)});
+  $$('[data-show]').forEach(b=>b.onclick=()=>{const id=b.dataset.show;C.slides[id]={...(C.slides[id]||{}),on:true};Store.save();build()});
+  $$('[data-gal]').forEach(ph=>{const b=document.createElement('button');b.type='button';b.className='ed-x ed-img';b.textContent='×';b.setAttribute('aria-label','Remove this photo');
+    b.onclick=()=>{const list=window.galleryList(),i=+ph.dataset.gal,before=list.slice();list.splice(i,1);C.slides.behind={...(C.slides.behind||{}),gallery:list};
+      commit('Photo removed',()=>{C.slides.behind.gallery=before})};ph.appendChild(b)});
   let bar=$('#editbar');
-  if(on&&!bar){bar=document.createElement('div');bar.id='editbar';bar.innerHTML=`<b>Editing</b><span class="save-status"></span><button type="button" id="edone">Done</button>`;document.body.appendChild(bar);$('#edone').onclick=()=>setEditing(false);statusLine()}
-  if(!on&&bar)bar.remove()}
+  if(!bar){bar=document.createElement('div');bar.id='editbar';bar.innerHTML=`<b>Editing</b><span class="save-status"></span><button type="button" id="edone">Done</button>`;document.body.appendChild(bar);$('#edone').onclick=()=>setEditing(false);statusLine()}
+  if(tb&&tb._el&&!tb._el.isConnected)tbHide();}
+function editOff(){const bar=$('#editbar');bar&&bar.remove()}
 /* remove, then offer undo */
 function commit(msg,undo){Store.save();applyVars();window.build&&build();
   let t=$('#edtoast');if(!t){t=document.createElement('div');t.id='edtoast';document.body.appendChild(t)}
   t.innerHTML=`<span>${esc(msg)}. You can bring it back in settings.</span><button type="button">Undo</button>`;t.classList.add('on');
   clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),7000);
   $('button',t).onclick=()=>{undo();Store.save();applyVars();window.build&&build();t.classList.remove('on')}}
-let delT=null;
-function placeDelT(){if(!delT||!delT._el)return;const r=delT._el.getBoundingClientRect();delT.style.top=Math.max(8,r.top-34)+'px';delT.style.left=Math.min(innerWidth-130,Math.max(8,r.right-120))+'px'}
-document.addEventListener('focusin',e=>{const el=e.target.closest&&e.target.closest('[data-e]');if(!el||!document.body.classList.contains('editing'))return;
-  if(!delT){delT=document.createElement('button');delT.type='button';delT.id='ed-deltext';delT.textContent='× Remove text';document.body.appendChild(delT);
-    delT.addEventListener('mousedown',ev=>ev.preventDefault());
-    delT.onclick=()=>{const k=delT._el&&delT._el.dataset.e;if(!k)return;C.del=C.del||{};C.del[k]=true;delT.style.display='none';
-      commit('Text removed',()=>{delete C.del[k]})}}
-  delT._el=el;delT.style.display='block';placeDelT()});
-document.addEventListener('focusout',e=>{if(delT&&e.target.closest&&e.target.closest('[data-e]'))setTimeout(()=>{if(!document.activeElement||!document.activeElement.closest('[data-e]'))delT.style.display='none'},150)});
-addEventListener('scroll',placeDelT,{passive:true});
+function removeItem(k){
+  if(/^x[0-9a-z]+$/.test(k)){let where=null,before=null;for(const [id,L] of Object.entries(C.extra||{})){const i=L.findIndex(x=>x.k===k);if(i>=0){where=id;before=L.slice();L.splice(i,1)}}
+    commit('Text box removed',()=>{if(where)C.extra[where]=before});return}
+  C.del=C.del||{};C.del[k]=true;commit('Removed',()=>{delete C.del[k]})}
+
+/* ---- the text toolbar: appears on the text you click ---- */
+let tb=null;
+function tbBuild(){tb=document.createElement('div');tb.id='ed-tb';tb.setAttribute('role','toolbar');tb.setAttribute('aria-label','Text style');document.body.appendChild(tb);
+  tb.addEventListener('mousedown',e=>{if(e.target.tagName==='BUTTON')e.preventDefault()});
+  tb.addEventListener('change',e=>tbAct(e.target));tb.addEventListener('input',e=>{if(e.target.type==='color')tbAct(e.target)});
+  tb.addEventListener('click',e=>{const b=e.target.closest('button');if(b)tbAct(b)})}
+function tbFill(){const k=tb._el.dataset.e,own=(C.style||{})[k]||{},st=styleOf(k),names=Object.keys(C.styles||{});
+  const opt=(v,cur,l)=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`;
+  const col=st.c||(()=>{const m=getComputedStyle(tb._el).color.match(/\d+/g)||[255,255,255];return '#'+m.slice(0,3).map(n=>(+n).toString(16).padStart(2,'0')).join('')})();
+  tb.innerHTML=`<select data-t="ref" title="Saved text style" aria-label="Saved text style">${opt('',own.ref||'','No style')}${names.map(n=>opt(n,own.ref||'',n)).join('')}</select>
+   <select data-t="f" title="Font" aria-label="Font">${opt('',st.f||'','Page font')}${Object.keys(FONTS).map(n=>opt(n,st.f||'',n)).join('')}</select>
+   <span class="sz"><button type="button" data-t="s-" aria-label="Smaller">−</button><b>${st.s||100}%</b><button type="button" data-t="s+" aria-label="Bigger">+</button></span>
+   <button type="button" data-t="w" aria-pressed="${st.w>=500}" title="Bold"><b>B</b></button><button type="button" data-t="i" aria-pressed="${!!st.i}" title="Italic"><i>I</i></button>
+   <span class="al">${[['left','⇤'],['center','↔'],['right','⇥']].map(([a,l])=>`<button type="button" data-t="a" data-v="${a}" aria-pressed="${st.a===a}" title="Align ${a}">${l}</button>`).join('')}</span>
+   <input type="color" data-t="c" value="${col}" title="Colour" aria-label="Colour">
+   <button type="button" data-t="save" title="Save this look as a named style">Save style</button>${own.ref?`<button type="button" data-t="upd" title="Make the style ${esc(own.ref)} look like this">Update “${esc(own.ref)}”</button>`:''}
+   <button type="button" data-t="reset" title="Back to the page default">Reset</button><button type="button" data-t="del" class="danger">× Remove</button>
+   <span class="savebox" hidden><input type="text" placeholder="Style name" maxlength="40" aria-label="Style name"><button type="button" data-t="saveok">Save</button></span>`}
+function tbShow(el){if(!tb)tbBuild();tb._el=el;tbFill();tb.style.display='flex';tbPlace()}
+function tbHide(){if(tb)tb.style.display='none'}
+function tbPlace(){if(!tb||tb.style.display==='none'||!tb._el)return;const r=tb._el.getBoundingClientRect(),h=tb.offsetHeight;
+  tb.style.top=Math.max(8,r.top-h-10>8?r.top-h-10:r.bottom+10)+'px';tb.style.left=Math.max(8,Math.min(innerWidth-tb.offsetWidth-8,r.left))+'px'}
+function tbAct(t){const k=tb._el.dataset.e,a=t.dataset.t;if(!a)return;C.style=C.style||{};const own=C.style[k]=Object.assign({},C.style[k]||{}),st=styleOf(k);
+  if(a==='ref'){if(t.value){C.style[k]={ref:t.value}}else{const cur=styleOf(k);delete cur.ref;C.style[k]=cur}}
+  if(a==='f')own.f=t.value||undefined;
+  if(a==='s-'||a==='s+')own.s=Math.max(40,Math.min(400,(st.s||100)+(a==='s+'?10:-10)));
+  if(a==='w')own.w=st.w>=500?undefined:600;
+  if(a==='i')own.i=!st.i;
+  if(a==='a')own.a=st.a===t.dataset.v?undefined:t.dataset.v;
+  if(a==='c')own.c=t.value;
+  if(a==='reset'){delete C.style[k]}
+  if(a==='del'){tbHide();return removeItem(k)}
+  if(a==='save'){const sb=$('.savebox',tb);sb.hidden=false;$('input',sb).focus();tbPlace();return}
+  if(a==='saveok'){const n=$('.savebox input',tb).value.trim();if(!n)return;C.styles=C.styles||{};const cur=styleOf(k);delete cur.ref;C.styles[n]=cur;C.style[k]={ref:n}}
+  if(a==='upd'&&own.ref){const cur=styleOf(k);delete cur.ref;C.styles[own.ref]=cur;C.style[k]={ref:own.ref}}
+  Object.keys(C.style[k]||{}).forEach(x=>C.style[k][x]===undefined&&delete C.style[k][x]);
+  applyLayout();Store.save();tbFill();tbPlace()}
+document.addEventListener('focusin',e=>{const el=e.target.closest&&e.target.closest('[data-e]');if(el&&editing())tbShow(el)});
+document.addEventListener('pointerdown',e=>{if(!tb||!editing())return;if(e.target.closest('#ed-tb,[data-e],#yubu-menu,#ed-hd,#edtoast'))return;tbHide()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest&&e.target.closest('.savebox')){e.preventDefault();tbAct({dataset:{t:'saveok'}})}});
+
+/* ---- move handle: hover any text or element, drag the handle ---- */
+let hd=null,drag=null;
+function hdHide(){if(hd)hd.style.display='none'}
+function hdPlace(){if(!hd||!hd._el||hd.style.display==='none')return;const r=hd._el.getBoundingClientRect();hd.style.top=Math.max(4,r.top)+'px';hd.style.left=Math.max(4,r.left-hd.offsetWidth-6)+'px'}
+document.addEventListener('pointerover',e=>{if(!editing()||drag||innerWidth<=900)return;const el=e.target.closest&&e.target.closest('[data-e],[data-m]');if(!el)return;
+  if(!hd){hd=document.createElement('div');hd.id='ed-hd';hd.innerHTML=`<button type="button" class="mv" title="Drag to move · double-click to put back" aria-label="Move">✥</button><button type="button" class="rm" title="Remove" aria-label="Remove">×</button>`;document.body.appendChild(hd);
+    const mv=$('.mv',hd);
+    mv.addEventListener('pointerdown',ev=>{ev.preventDefault();const k=hd._el.dataset.e||hd._el.dataset.m,p=(C.pos||{})[k]||{x:0,y:0};drag={k,el:hd._el,sx:ev.clientX,sy:ev.clientY,ox:p.x,oy:p.y};mv.setPointerCapture(ev.pointerId);document.body.classList.add('dragging')});
+    mv.addEventListener('pointermove',ev=>{if(!drag)return;const x=drag.ox+(ev.clientX-drag.sx)/innerWidth*100,y=drag.oy+(ev.clientY-drag.sy)/innerHeight*100;
+      C.pos=C.pos||{};C.pos[drag.k]={x,y};drag.el.style.transform=`translate(${x.toFixed(2)}vw,${y.toFixed(2)}vh)`;hdPlace();tbPlace()});
+    const end=()=>{if(!drag)return;drag=null;document.body.classList.remove('dragging');Store.save()};
+    mv.addEventListener('pointerup',end);mv.addEventListener('pointercancel',end);
+    mv.addEventListener('dblclick',()=>{const k=hd._el.dataset.e||hd._el.dataset.m;if(C.pos)delete C.pos[k];applyLayout();Store.save();hdPlace()});
+    $('.rm',hd).onclick=()=>{const k=hd._el.dataset.e||hd._el.dataset.m;hdHide();tbHide();removeItem(k)}}
+  hd._el=el;hd.style.display='flex';hdPlace()});
+addEventListener('scroll',()=>{tbPlace();hdPlace()},{passive:true});
+addEventListener('resize',()=>{applyLayout();tbPlace();hdPlace()});
+
 let editT=0;
-document.addEventListener('input',e=>{const el=e.target.closest&&e.target.closest('[data-e]');if(!el||!document.body.classList.contains('editing'))return;
-  clearTimeout(editT);editT=setTimeout(()=>{C.text=C.text||{};C.text[el.dataset.e]=el.innerText.replace(/\n{3,}/g,'\n\n').trim();Store.save()},500)});
-document.addEventListener('click',e=>{if(document.body.classList.contains('editing')&&e.target.closest('a,button.film'))e.preventDefault()},true);
+document.addEventListener('input',e=>{const el=e.target.closest&&e.target.closest('[data-e]');if(!el||!editing())return;
+  clearTimeout(editT);editT=setTimeout(()=>{C.text=C.text||{};C.text[el.dataset.e]=el.innerText.replace(/\n{3,}/g,'\n\n').trim();Store.save();tbPlace()},500)});
+document.addEventListener('click',e=>{if(editing()&&e.target.closest('a,button.film'))e.preventDefault()},true);
 document.addEventListener('paste',e=>{const el=e.target.closest&&e.target.closest('[data-e]');if(!el)return;e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))});
 
 /* ================= menu ================= */
-const RANGES=[['grain','Paper grain',0,1,.05],['motion','Motion',0,1,.05],['light','Image brightness',.6,1.4,.02],['warm','Warmth (cool ← → warm)',-1,1,.05],['text','Text size',.85,1.3,.01],['speed','Pictogram speed',.25,3,.05]];
+const RANGES=[['grain','Paper grain',0,1,.05],['motion','Motion',0,1,.05],['light','Image brightness',.6,1.4,.02],['warm','Warmth (cool ← → warm)',-1,1,.05],['speed','Pictogram speed',.25,3,.05]];
 function openMenu(){let d=$('#yubu-menu');if(!d){d=document.createElement('dialog');d.id='yubu-menu';document.body.appendChild(d)}
   const opt=(v,cur,l)=>`<option value="${v}"${v===cur?' selected':''}>${esc(l)}</option>`;
   d.innerHTML=`<form method="dialog">
@@ -250,7 +333,7 @@ function openMenu(){let d=$('#yubu-menu');if(!d){d=document.createElement('dialo
    ${MODE==='site'?`<p class="note">${Store.editor?'<a href="/logout">Log out</a>':'<a href="/login">Log in to save for everyone</a>'}</p>`:''}
    <h3>Video</h3>
    <label>Video link (YouTube or Vimeo)<input type="url" name="video" value="${esc(C.video)}"></label>
-   <label>When someone clicks the video<select name="play">${opt('link',C.play,'Open it on YouTube / Vimeo (works everywhere)')}${opt('embed',C.play,'Play inside the page (for your own website)')}</select></label>
+   <label>When someone clicks the video<select name="play">${opt('auto',C.play,'Play inside the page on your own site, open on YouTube elsewhere')}${opt('embed',C.play,'Always play inside the page')}${opt('link',C.play,'Always open it on YouTube / Vimeo')}</select></label>
    <label>Follow / contact link (optional)<input type="url" name="follow" value="${esc(C.follow)}" placeholder="https://"></label>
    <h3>Opening</h3>
    <label>First screen<select name="hero">${opt('portrait',C.hero,'Portrait with cello, white background')}${opt('water',C.hero,'Water title (the earlier first page)')}</select></label>
@@ -273,11 +356,26 @@ function openMenu(){let d=$('#yubu-menu');if(!d){d=document.createElement('dialo
    <h3>Large Chinese characters</h3>
    <p class="note">Upload an ancient-script font (.woff2, .ttf or .otf) that you have a web licence for. It replaces the outlined characters only.</p>
    <div class="btns"><label class="filebtn"><input type="file" id="fontf" accept=".woff2,.woff,.ttf,.otf,font/*" class="vh"><span>Upload font</span></label><button type="button" id="fontx">Use the default</button></div>
+   <h3>Typography</h3>
+   <label>Type set<select data-ty="set">${opt('',C.type&&C.type.set||'','(your own mix)')}${Object.keys(allSets()).map(n=>opt(n,C.type&&C.type.set||(C.type?'':'Cinema'),n+(TYPESETS[n]?'':' · saved'))).join('')}</select></label>
+   <label>Headings font<select data-ty="display">${Object.keys(FONTS).map(n=>opt(n,typeNow().display,n)).join('')}</select></label>
+   <label>Text font<select data-ty="body">${Object.keys(FONTS).map(n=>opt(n,typeNow().body,n)).join('')}</select></label>
+   <label>Headings size<span class="row"><input type="range" data-ty="kd" min=".6" max="1.6" step=".02" value="${typeNow().kd}"><output>${(+typeNow().kd).toFixed(2)}</output></span></label>
+   <label>Text size<span class="row"><input type="range" data-ty="kb" min=".8" max="1.35" step=".01" value="${typeNow().kb}"><output>${(+typeNow().kb).toFixed(2)}</output></span></label>
+   <div class="row"><input type="text" id="tsname" placeholder="Name this type set" maxlength="40"><button type="button" id="tssave">Save set</button></div>
+   ${Object.keys(C.typesets||{}).length?`<p class="note">Saved sets: ${Object.keys(C.typesets).map(n=>`${esc(n)} <button type="button" class="mini" data-tsdel="${esc(n)}" aria-label="Delete ${esc(n)}">×</button>`).join(' ')}</p>`:''}
+   ${Object.keys(C.styles||{}).length?`<p class="note">Text styles (made with “Save style” on any text): ${Object.keys(C.styles).map(n=>`${esc(n)} <button type="button" class="mini" data-stdel="${esc(n)}" aria-label="Delete ${esc(n)}">×</button>`).join(' ')}</p>`:'<p class="note">In edit mode, click any text to change its font, size and colour, and “Save style” to reuse that look.</p>'}
+   <h3>Save and export</h3>
+   <p class="note">Versions are kept with the page, so you can go back to any of them. Export makes a file you can keep, send, or load on another copy of the site.</p>
+   <div class="row"><input type="text" id="vname" placeholder="Name this version" maxlength="60"><button type="button" id="vsave">Save version</button></div>
+   ${(C.versions||[]).length?`<ul class="vers">${C.versions.map((v,i)=>`<li><span><b>${esc(v.name)}</b> <small>${esc(new Date(v.at).toLocaleString('en-CA',{dateStyle:'medium',timeStyle:'short'}))}</small></span><span><button type="button" data-vres="${i}">Restore</button><button type="button" class="mini" data-vdel="${i}" aria-label="Delete version ${esc(v.name)}">×</button></span></li>`).join('')}</ul>`:''}
+   <div class="btns"><button type="button" id="vexp">Export file</button><label class="filebtn"><input type="file" id="vimp" accept=".json,application/json" class="vh"><span>Import file</span></label></div>
+   <p class="note" id="vnote"></p>
    <h3>Display</h3>
    ${RANGES.map(([k,l,a,b,st])=>`<label>${l}<span class="row"><input type="range" name="${k}" min="${a}" max="${b}" step="${st}" value="${C[k]}"><output>${(+C[k]).toFixed(2)}</output></span></label>`).join('')}
    <h3>Text</h3>
-   <div class="btns"><button type="button" id="edit">Edit text on the page</button><button type="button" id="untext">Undo all text edits</button><button type="button" id="undel">Bring back removed text${C.del&&Object.keys(C.del).length?' ('+Object.keys(C.del).length+')':''}</button></div>
-   <p class="note">Removed sections come back with their checkbox under Slides; removed photos come back by adding their names to the gallery list.</p>
+   <div class="btns"><button type="button" id="edit">Edit text on the page</button><button type="button" id="untext">Undo all text edits</button><button type="button" id="undel">Bring back removed items${C.del&&Object.keys(C.del).length?' ('+Object.keys(C.del).length+')':''}</button><button type="button" id="unmove">Put everything back in place</button></div>
+   <p class="note">Hidden sections show as thin bars in edit mode, with a Show button, or come back with their checkbox under Slides. Removed photos come back by adding their names to the gallery list. Moving things applies on screens wider than 900 px; phones keep the tidy layout.</p>
    <div class="btns"><button type="button" id="copy">Copy settings</button><button type="button" id="reset">Reset everything</button></div>
    <p class="note">Shortcuts: Cmd/Ctrl + Shift + M for this panel, Cmd/Ctrl + Shift + E to edit text. You can also hold the small square in the corner.</p>
    <p class="note">Earlier sketches: <a href="handscroll.html">handscroll</a> · <a href="squares.html">nine squares</a> · <a href="compass.html">compass</a> · <a href="almanac.html">almanac</a></p>
@@ -285,6 +383,11 @@ function openMenu(){let d=$('#yubu-menu');if(!d){d=document.createElement('dialo
   statusLine();
   const f=$('form',d),rebuild=()=>{Store.save();applyVars();window.build&&build()};
   f.addEventListener('input',e=>{const t=e.target;
+    if(t.dataset.ty){const k=t.dataset.ty;
+      if(k==='set'){if(!t.value)return;C.type=Object.assign({set:t.value},allSets()[t.value]);applyVars();applyLayout();Store.save();const top=d.scrollTop;openMenu();$('#yubu-menu').scrollTop=top;return}
+      C.type=Object.assign(typeNow(),C.type||{});C.type[k]=t.type==='range'?+t.value:t.value;delete C.type.set;
+      if(t.type==='range')t.nextElementSibling.value=(+t.value).toFixed(2);else{const sel=$('select[data-ty=set]',d);sel&&(sel.value='')}
+      applyVars();applyLayout();Store.save();return}
     if(t.dataset.k){const sid=t.closest('fieldset').dataset.sid;C.slides[sid]=C.slides[sid]||{};
       if(t.dataset.k==='gallery'){const g=t.value.split(/[\s,]+/).filter(x=>PHOTOS.includes(x));if(!g.length)return;C.slides[sid].gallery=g;return rebuild()}
       if(t.dataset.k==='edge'&&!t.value){delete C.slides[sid].edge;return rebuild()}
@@ -311,8 +414,30 @@ function openMenu(){let d=$('#yubu-menu');if(!d){d=document.createElement('dialo
   $('#edit',d).onclick=()=>{d.close();setEditing(true)};
   $$('[data-mv]',d).forEach(b=>b.onclick=()=>{const sid=b.closest('fieldset').dataset.sid,top=d.scrollTop;if(window.moveSlide(sid,+b.dataset.mv)){Store.save();window.build&&build();openMenu();$('#yubu-menu').scrollTop=top}});
   $('#unorder',d).onclick=()=>{delete C.order;Store.save();window.build&&build();const top=d.scrollTop;openMenu();$('#yubu-menu').scrollTop=top};
+  $('#tssave',d).onclick=()=>{const n=$('#tsname',d).value.trim();if(!n)return;C.typesets=C.typesets||{};const t=typeNow();delete t.set;C.typesets[n]=t;C.type={...t,set:n};Store.save();const top=d.scrollTop;openMenu();$('#yubu-menu').scrollTop=top};
+  $$('[data-tsdel]',d).forEach(b=>b.onclick=()=>{delete C.typesets[b.dataset.tsdel];if(C.type&&C.type.set===b.dataset.tsdel)delete C.type.set;Store.save();const top=d.scrollTop;openMenu();$('#yubu-menu').scrollTop=top});
+  $$('[data-stdel]',d).forEach(b=>b.onclick=()=>{const n=b.dataset.stdel;Object.keys(C.style||{}).forEach(k=>{if(C.style[k].ref===n){const c={...C.styles[n],...C.style[k]};delete c.ref;C.style[k]=c}});delete C.styles[n];applyLayout();Store.save();const top=d.scrollTop;openMenu();$('#yubu-menu').scrollTop=top});
+  const reopen=()=>{const top=d.scrollTop;openMenu();$('#yubu-menu').scrollTop=top};
+  const snap=()=>{const c=JSON.parse(JSON.stringify(C));delete c.versions;return c};
+  const keep=(name)=>{C.versions=C.versions||[];C.versions.unshift({name,at:Date.now(),data:snap()});if(C.versions.length>15)C.versions.length=15};
+  const loadState=(data)=>{const vs=C.versions;C=Object.assign(structuredClone(DEF),JSON.parse(JSON.stringify(data)));C.versions=vs;delete C.versions_;
+    Store.save();applyVars();window.build&&build();loadFrames();loadFont()};
+  $('#vsave',d).onclick=()=>{const n=$('#vname',d).value.trim()||new Date().toLocaleString('en-CA',{dateStyle:'medium',timeStyle:'short'});keep(n);Store.save();reopen()};
+  $$('[data-vres]',d).forEach(b=>b.onclick=()=>{const v=C.versions[+b.dataset.vres];if(!v)return;keep('Before restoring “'+v.name+'”');loadState(v.data);reopen();$('#vnote').textContent='Restored “'+v.name+'”. The page as it was just before is saved as a version too.'});
+  $$('[data-vdel]',d).forEach(b=>b.onclick=()=>{C.versions.splice(+b.dataset.vdel,1);Store.save();reopen()});
+  $('#vexp',d).onclick=async()=>{const day=new Date().toLocaleDateString('en-CA'),filename=`steps-of-yu-page-${day}.json`;
+    const data=JSON.stringify({app:'steps-of-yu',exported:new Date().toISOString(),page:snap(),versions:C.versions||[]},null,1);const note=$('#vnote',d);
+    try{if(MODE==='claude'){const dl=await wait(claude.use('downloads').catch(()=>null),5000);if(!dl)throw new Error('no downloads');await dl.save({filename,data});note.textContent='Exported '+filename+'.'}
+      else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);note.textContent='Exported '+filename+'.'}}
+    catch(e){try{await navigator.clipboard.writeText(data);note.textContent='This browser would not save a file here, so the page was copied to your clipboard instead.'}catch(_){note.textContent='Could not export here. Try on the Cloudflare site.'}}};
+  $('#vimp',d).onchange=async e=>{const x=e.target.files[0];if(!x)return;const note=$('#vnote',d);
+    try{const j=JSON.parse(await x.text()),page=j&&j.page?j.page:j;if(!page||typeof page!=='object'||Array.isArray(page))throw 0;
+      keep('Before import of '+x.name);if(Array.isArray(j.versions)){const have=new Set(C.versions.map(v=>v.at+v.name));j.versions.forEach(v=>{if(v&&v.data&&!have.has(v.at+v.name))C.versions.push(v)});C.versions.sort((a,b)=>b.at-a.at);C.versions.length=Math.min(C.versions.length,15)}
+      loadState(page);reopen();$('#vnote').textContent='Imported '+x.name+'. The page as it was before is saved as a version.'}
+    catch(_){note.textContent='That file is not a saved Steps of Yu page.'}};
   $('#untext',d).onclick=()=>{C.text={};rebuild()};
-  $('#undel',d).onclick=e=>{C.del={};rebuild();e.target.textContent='Bring back removed text'};
+  $('#undel',d).onclick=e=>{C.del={};rebuild();e.target.textContent='Bring back removed items'};
+  $('#unmove',d).onclick=()=>{C.pos={};applyLayout();Store.save()};
   $('#copy',d).onclick=async e=>{try{await navigator.clipboard.writeText(JSON.stringify(C,null,1));e.target.textContent='Copied'}catch(_){e.target.textContent='Copy not allowed here'}};
   $('#reset',d).onclick=()=>{const keep={frames:C.frames,font:C.font};C=Object.assign(structuredClone(DEF),keep);rebuild();d.close();openMenu()};
   d.show();d.querySelector('.x').onclick=e=>{e.preventDefault();d.close()}}

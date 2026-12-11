@@ -5,10 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Steps of Yu · 禹步</title>
 <meta name="claude:search" content="Project page for Steps of Yu (禹步), a ritual performance-installation for cello, voice, body, live water-painting and four-channel sound by Fili 周 Gibbons. It opens on a portrait with a moving brush pictogram, then the artist's water films ripple behind a short introduction, a full-screen film, a letter, a brush pictogram that changes as you scroll, the Luoshu nine-square ritual floor, a behind-the-scenes photo gallery and technical details. A small nine-square map in the corner traces the walk as you read.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Steps of Yu · 禹步 — Fili 周 Gibbons">
+<meta property="og:description" content="A ritual performance-installation for cello, voice, body, live water-painting and four-channel sound.">
+<meta property="og:image" content="/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fili 周 Gibbons holding a cello against a pale cloud pattern">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Steps of Yu (禹步), a ritual performance-installation by Fili 周 Gibbons for cello, voice, body, live water-painting and four-channel sound, with Paloma Dawkins.">
 <meta name="theme-color" content="#f2efe9" id="tc">
 <meta name="robots" content="noai, noimageai"><meta name="tdm-reservation" content="1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;500&family=IBM+Plex+Mono&family=Noto+Serif+TC:wght@300;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@300;400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300&family=Hanken+Grotesk:wght@300;400;500;600&family=Noto+Serif+TC:wght@300;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="yubu.css">
 <link rel="preload" as="image" href="img/portrait-clean-1400.webp" imagesrcset="img/portrait-clean-800.webp 800w,img/portrait-clean-1400.webp 1400w,img/portrait-clean-2000.webp 2000w" imagesizes="100vw">
 <style>
@@ -16,7 +23,7 @@
    PICTURE the portrait with a living pictogram, then the water-paintings alive in one tiny shader; scroll is the water level.
    COLOUR white paper at the door, then night water, white type, one pale teal. TYPE Instrument Serif + Inter, Plex Mono for measures.
    LAYOUT full screens that scroll freely; a full-screen film; a gallery with one text box; a quiet colophon. */
-:root{--ink:#f3f0ea;--dim:#b9b4aa;--teal:#9fd3c7;--paper:#f2efe9;--paper-ink:#1d2433}
+:root{--f-display:"Instrument Serif",serif;--f-body:Inter,system-ui,sans-serif;--kd:1;--kb:1;--ink:#f3f0ea;--dim:#b9b4aa;--teal:#9fd3c7;--paper:#f2efe9;--paper-ink:#1d2433}
 html{background:#070808;overscroll-behavior-y:none}html.paper-top{background:#f2efe9}
 body{overscroll-behavior-y:none}
 /* while the white opening fills the screen, the dark water behind it is switched off */
@@ -24,7 +31,7 @@ html.hero-cover #water{visibility:hidden}
 /* paper above the top edge: what a bounce at the top shows, instead of the dark water behind */
 #topcap{position:absolute;left:0;right:0;top:-100vh;height:100vh;z-index:5;background:#f2efe9;pointer-events:none}
 html.water-top #topcap{background:#070808}
-body{background:#070808;color:var(--ink);font:300 17px/1.6 Inter,system-ui,sans-serif}
+body{background:#070808;color:var(--ink);font:300 calc(17px*var(--kb,1))/1.6 var(--f-body)}
 .zh{font-family:"Noto Serif TC",serif}.mono{font:400 12.5px/1.45 "IBM Plex Mono",monospace;letter-spacing:.02em}
 .hollow{font-family:var(--zh-big);color:transparent;-webkit-text-stroke:1px var(--teal);font-weight:300}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -44,9 +51,9 @@ main{position:relative;z-index:1}
 .hero-p .hg{position:absolute;left:12.5%;top:17%;width:22.5%;aspect-ratio:1}
 .hero-p .ttl{position:absolute;left:max(5vw,18px);bottom:max(6svh,28px);max-width:34rem;padding:28px 0 0}
 .hero-p .ttl::before{content:"";position:absolute;inset:-120px -40vw -10svh -10vw;background:radial-gradient(60% 70% at 30% 80%,#f2efe9f0,#f2efe900 70%);z-index:-1}
-.hero-p h1{font:400 clamp(54px,8vw,124px)/.9 "Instrument Serif",serif;margin:0;letter-spacing:-.01em}
-.hero-p p{margin:.7em 0 0;font-size:16.5px;color:#3c4456}
-.hero-p .by{font-size:14px;color:#5a6172}
+.hero-p h1{font:400 calc(clamp(54px,8vw,124px)*var(--kd,1))/.9 var(--f-display);margin:0;letter-spacing:-.01em}
+.hero-p p{margin:.7em 0 0;font-size:calc(16.5px*var(--kb,1));color:#3c4456}
+.hero-p .by{font-size:calc(14px*var(--kb,1));color:#5a6172}
 .hero-p .fade{position:absolute;left:0;right:0;bottom:0;height:22svh;background:linear-gradient(#07080800,#070808);opacity:0;pointer-events:none}
 /* how scenes meet: smooth fade, hard cut, or a thin line */
 .hero-p[data-out=smooth] .fade{opacity:1}
@@ -60,7 +67,7 @@ main{position:relative;z-index:1}
 /* water opening (the earlier first page) */
 .opening{place-items:center;text-align:center}
 .opening canvas{width:min(52vw,46svh);aspect-ratio:1;opacity:.94}
-.opening h1,.opening .h1{font:400 clamp(56px,10vw,150px)/.9 "Instrument Serif",serif;margin:-.25em 0 0;letter-spacing:-.01em}
+.opening h1,.opening .h1{font:400 calc(clamp(56px,10vw,150px)*var(--kd,1))/.9 var(--f-display);margin:-.25em 0 0;letter-spacing:-.01em}
 .opening .zh{font-weight:300;font-size:clamp(18px,2vw,24px);letter-spacing:1.2em;margin:0 0 1.4em 1.2em;color:var(--teal)}
 .opening p{max-width:34rem;margin:1em auto 0;text-shadow:0 1px 14px #000,0 0 40px #000a}
 </style>
@@ -72,35 +79,35 @@ main{position:relative;z-index:1}
 <style>
 /* intro + film */
 .intro .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4.5vw,72px);align-items:center;max-width:1320px;margin:0 auto;width:100%}
-.intro h2{font:400 clamp(40px,5vw,72px)/.95 "Instrument Serif",serif;margin:.1em 0 .35em}
-.intro .kick{color:var(--teal);letter-spacing:.4em;font-size:15px}
+.intro h2{font:400 calc(clamp(40px,5vw,72px)*var(--kd,1))/.95 var(--f-display);margin:.1em 0 .35em}
+.intro .kick{color:var(--teal);letter-spacing:.4em;font-size:calc(15px*var(--kb,1))}
 .intro .lede{font-size:clamp(17px,1.4vw,19px);max-width:34rem;margin:0 0 1.4em}
 .over{list-style:none;counter-reset:o;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 26px}
 .over li{counter-increment:o;border-top:1px solid #ffffff2e;padding-top:10px}
 .over li::before{content:counter(o);font:400 12px "IBM Plex Mono",monospace;color:var(--teal);margin-right:8px}
-.over b{font-weight:500}.over span{display:block;color:var(--dim);font-size:14.5px}
+.over b{font-weight:500}.over span{display:block;color:var(--dim);font-size:calc(14.5px*var(--kb,1))}
 .over{align-self:center}
 @media(max-width:900px){.intro .grid{grid-template-columns:minmax(0,1fr)}}
 /* the film, filling the screen */
 .filmfull{position:relative;height:100svh;min-height:420px}
 .filmfull .film{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border:0;padding:0;background:#000}
 .filmfull .film .ph{position:absolute;inset:0}
-.filmfull .film .play{inset:50% auto auto 50%;transform:translate(-50%,-50%);flex-direction:column;gap:16px;font-size:17px;text-shadow:0 1px 18px #000}
+.filmfull .film .play{inset:50% auto auto 50%;transform:translate(-50%,-50%);flex-direction:column;gap:16px;font-size:calc(17px*var(--kb,1));text-shadow:0 1px 18px #000}
 .filmfull .film .play i{width:88px;height:88px}
 .filmfull .film .play i::after{border-left-width:20px;border-block-width:12px;margin-left:6px}
-.filmfull .fcap{position:absolute;left:max(6vw,18px);bottom:max(5svh,20px);margin:0;color:#ffffffc0;font-size:14px;z-index:2;pointer-events:none;text-shadow:0 1px 12px #000}
+.filmfull .fcap{position:absolute;left:max(6vw,18px);bottom:max(5svh,20px);margin:0;color:#ffffffc0;font-size:calc(14px*var(--kb,1));z-index:2;pointer-events:none;text-shadow:0 1px 12px #000}
 body.editing .filmfull .fcap{pointer-events:auto}
 /* letter */
-.line{font:400 clamp(30px,4.2vw,58px)/1.12 "Instrument Serif",serif;max-width:19ch;margin:0 0 .35em;text-wrap:balance;text-shadow:0 2px 30px #0008}
+.line{font:400 calc(clamp(30px,4.2vw,58px)*var(--kd,1))/1.12 var(--f-display);max-width:19ch;margin:0 0 .35em;text-wrap:balance;text-shadow:0 2px 30px #0008}
 .line.r{margin-left:auto;text-align:right}
 /* steps */
 .step{display:grid;grid-template-columns:auto minmax(0,34rem);gap:clamp(18px,4vw,60px);align-items:center}
 .step .ch{font-size:clamp(90px,16vw,220px);line-height:1}
-.step h2{font:400 clamp(34px,4.6vw,60px)/1.02 "Instrument Serif",serif;margin:0 0 .4em}
-.step p{margin:0;font-size:18px;text-shadow:0 1px 18px #000a}
-.step .n{color:var(--teal);font-size:15px;margin-bottom:.8em}
+.step h2{font:400 calc(clamp(34px,4.6vw,60px)*var(--kd,1))/1.02 var(--f-display);margin:0 0 .4em}
+.step p{margin:0;font-size:calc(18px*var(--kb,1));text-shadow:0 1px 18px #000a}
+.step .n{color:var(--teal);font-size:calc(15px*var(--kb,1));margin-bottom:.8em}
 .step.r{grid-template-columns:minmax(0,34rem) auto;justify-content:end}.step.r .ch{order:2}
-@media(max-width:700px){.step,.step.r{grid-template-columns:minmax(0,1fr)}.step.r .ch{order:0}.step .ch{font-size:96px}}
+@media(max-width:700px){.step,.step.r{grid-template-columns:minmax(0,1fr)}.step.r .ch{order:0}.step .ch{font-size:calc(96px*var(--kb,1))}}
 </style>
 
 <style>
@@ -110,20 +117,20 @@ body.editing .filmfull .fcap{pointer-events:auto}
 .river .stage{display:grid;place-items:center;padding:14svh 0}
 .river canvas{width:min(72vw,74svh);aspect-ratio:1}
 .river .cap{position:absolute;left:max(6vw,18px);right:max(6vw,18px);bottom:12svh;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
-.river .cap p{font:400 clamp(22px,2.6vw,34px)/1.15 "Instrument Serif",serif;margin:0;opacity:.12;transition:opacity .8s}
+.river .cap p{font:400 calc(clamp(22px,2.6vw,34px)*var(--kd,1))/1.15 var(--f-display);margin:0;opacity:.12;transition:opacity .8s}
 .river .cap p.on{opacity:1}
-.river .side{position:absolute;left:max(6vw,18px);top:12svh;max-width:24rem;color:var(--dim);font-size:15px}
-.river .side b{display:block;color:var(--ink);font:400 clamp(28px,3vw,40px)/1 "Instrument Serif",serif;margin-bottom:.3em}
+.river .side{position:absolute;left:max(6vw,18px);top:12svh;max-width:24rem;color:var(--dim);font-size:calc(15px*var(--kb,1))}
+.river .side b{display:block;color:var(--ink);font:400 calc(clamp(28px,3vw,40px)*var(--kd,1))/1 var(--f-display);margin-bottom:.3em}
 @media(max-width:700px){.river .cap{grid-template-columns:minmax(0,1fr);gap:6px;bottom:9svh}.river .side{top:9svh}}
 /* the square */
 .square .stage{padding:12svh max(6vw,18px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:center}
 .square .board{position:relative;width:min(100%,78svh);aspect-ratio:1;justify-self:center}
 .square .board canvas{position:absolute;inset:0;width:100%;height:100%}
-.square h2{font:400 clamp(36px,4.4vw,60px)/1 "Instrument Serif",serif;margin:0 0 .5em}
+.square h2{font:400 calc(clamp(36px,4.4vw,60px)*var(--kd,1))/1 var(--f-display);margin:0 0 .5em}
 .square h2 .hollow{font-size:1.1em;margin-right:.2em;-webkit-text-stroke-width:1px}
-.square .txt p{margin:0 0 .9em;max-width:32rem;font-size:17px;text-shadow:0 1px 14px #000a}
-.square .sum{font-size:13px;color:var(--teal)}
-@media(max-width:860px){.square .stage{grid-template-columns:minmax(0,1fr);align-content:center;gap:16px}.square .board{width:min(78vw,40svh)}.square .txt p{font-size:15.5px}.square .txt p:nth-of-type(n+3){display:none}}
+.square .txt p{margin:0 0 .9em;max-width:32rem;font-size:calc(17px*var(--kb,1));text-shadow:0 1px 14px #000a}
+.square .sum{font-size:calc(13px*var(--kb,1));color:var(--teal)}
+@media(max-width:860px){.square .stage{grid-template-columns:minmax(0,1fr);align-content:center;gap:16px}.square .board{width:min(78vw,40svh)}.square .txt p{font-size:calc(15.5px*var(--kb,1))}.square .txt p:nth-of-type(n+3){display:none}}
 </style>
 
 <style>
@@ -131,8 +138,8 @@ body.editing .filmfull .fcap{pointer-events:auto}
 .behind{padding:14svh max(6vw,18px)}
 .bgrid{max-width:1320px;margin:0 auto;width:100%;display:grid;grid-template-columns:minmax(0,22rem) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
 .btext{padding:clamp(20px,2.4vw,30px);background:linear-gradient(140deg,#ffffff17,#ffffff05 60%);border:1px solid #ffffff30;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-.btext h2{font:400 clamp(32px,3.4vw,48px)/1 "Instrument Serif",serif;margin:0 0 .5em}
-.btext p{margin:0 0 .9em;font-size:15.5px;color:#e2ded6}.btext p:last-child{margin:0}
+.btext h2{font:400 calc(clamp(32px,3.4vw,48px)*var(--kd,1))/1 var(--f-display);margin:0 0 .5em}
+.btext p{margin:0 0 .9em;font-size:calc(15.5px*var(--kb,1));color:#e2ded6}.btext p:last-child{margin:0}
 .gal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:clamp(90px,10.5vw,170px);gap:clamp(6px,.8vw,12px)}
 .gal .ph{grid-column:span 2;grid-row:span 2}
 .gal .ph:nth-child(1){grid-column:span 4;grid-row:span 3}
@@ -148,13 +155,19 @@ body.editing .filmfull .fcap{pointer-events:auto}
 .calm{position:relative;z-index:1;background:linear-gradient(#07080800,#070808 30svh);padding:30svh max(6vw,18px) 110px}
 .calm[data-edge=cut],.calm[data-edge=line]{background:#070808;padding-top:16svh}
 .cgrid{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,60px)}
-.calm h2{font:400 clamp(30px,3.4vw,44px)/1.05 "Instrument Serif",serif;margin:0 0 .6em}
-.calm h3{font-weight:500;font-size:14px;color:var(--teal);margin:1.6em 0 .4em}
-.calm ul{list-style:none;padding:0;margin:0;font-size:15.5px}.calm li{padding:.45em 0;border-top:1px solid #ffffff1c}
+.calm h2{font:400 calc(clamp(30px,3.4vw,44px)*var(--kd,1))/1.05 var(--f-display);margin:0 0 .6em}
+.calm h3{font-weight:500;font-size:calc(14px*var(--kb,1));color:var(--teal);margin:1.6em 0 .4em}
+.calm ul{list-style:none;padding:0;margin:0;font-size:calc(15.5px*var(--kb,1))}.calm li{padding:.45em 0;border-top:1px solid #ffffff1c}
 .calm li b{font-weight:500;display:block}
 .calm .bio{max-width:1240px;margin:12svh auto 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,60px);color:var(--dim)}
 .calm .bio p{margin:0 0 1em}
+.calm .bio h2{color:var(--ink)}
 @media(max-width:900px){.cgrid,.calm .bio{grid-template-columns:minmax(0,1fr)}}
+/* your own text boxes, and hidden sections in edit mode */
+.xbox{position:absolute;z-index:3;max-width:min(36rem,80vw);font-size:calc(18px*var(--kb,1));line-height:1.45;white-space:pre-wrap;text-shadow:0 1px 14px #000a}
+@media(max-width:900px){.xbox{position:relative;left:auto!important;top:auto!important;margin:0 max(6vw,18px) 24px;max-width:none}}
+.ed-hidden{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0;padding:12px max(6vw,18px);background:repeating-linear-gradient(135deg,#1b1a18 0 10px,#151412 10px 20px);border-block:1px dashed #ffffff40;color:#cfcac0;font:14px system-ui,sans-serif}
+.ed-hidden button{font:14px system-ui;min-height:36px;padding:0 16px;border:0;border-radius:18px;background:#ece7df;color:#151412;cursor:pointer}
 </style>
 <main id="root"></main>
 
@@ -192,49 +205,51 @@ const tex=id=>slideCfg(id,DEFS[id]).img;
 const L=(k,d)=>E('p',k,d);
 
 const R={
- hero:()=>`<header class="hero-p" data-slide="hero" data-tex="${tex('intro')}"><div class="frame">${pic('portrait-clean','max(100vw,150vh)','',true)}<canvas class="hg" id="hg" aria-hidden="true"></canvas></div><div class="fade"></div>
+ hero:()=>`<header class="hero-p" data-slide="hero" data-tex="${tex('intro')}"><div class="frame">${pic('portrait-clean','max(100vw,150vh)','',true)}<canvas class="hg" id="hg" aria-hidden="true" data-m="hero.glyph"></canvas></div><div class="fade"></div>
    <div class="ttl">${E('h1','hero.title','Steps of Yu')}${E('p','hero.sub',T.kind)}${E('p','hero.by',T.by+' · with Paloma Dawkins','by')}</div></header>`,
- opening:()=>`<section class="screen opening" data-slide="opening" data-tex="${tex('opening')}"><div class="zh">禹步</div><canvas id="og" aria-hidden="true"></canvas>
+ opening:()=>`<section class="screen opening" data-slide="opening" data-tex="${tex('opening')}">${E('div','open.zh','禹步','zh')}<canvas id="og" aria-hidden="true" data-m="open.glyph"></canvas>
    ${E(C.hero==='water'?'h1':'div','open.title','Steps of Yu','h1')}${E('p','open.kind',T.kind)}${E('p','open.by','Fili 周 Gibbons · with Paloma Dawkins')}</section>`,
  intro:()=>{const O=[['Performance','50 min, or a 25 min simplified version'],['Sound','four-channel, adaptable to 5.1 and Dolby Atmos'],['People','one performer, one live visual technician'],['First shown','OBORO, Festival Accès Asie, Montréal, May 5, 2024'],['Ways to show it','performance · sound and image installation · film'],['Made with','cello, voice, body, live water-painting, field recordings']];
    return `<section class="screen intro" data-slide="intro" data-tex="${tex('intro')}"><div class="grid">
-   <div class="itext rv"><div class="kick zh">禹步 · Les Pas de Yu</div>${E('h2','intro.title','Steps of Yu')}
+   <div class="itext rv">${E('div','intro.kick','禹步 · Les Pas de Yu','kick zh')}${E('h2','intro.title','Steps of Yu')}
    ${E('p','intro.lede','A slow, immersive performance for cello, voice and body. Water-paintings made live on glass flow over the floor and the performer, inside a square of light, while sound moves around the audience. Loosely inspired by the flood myths of early China and the Luoshu, the nine-square diagram, it unfolds as a sequence of steps based on ritual walking.','lede')}
-   </div><ol class="over rv">${O.map((o,i)=>`<li>${E('b','intro.o'+i+'k',o[0])}${E('span','intro.o'+i+'v',o[1])}</li>`).join('')}</ol>
+   </div><ol class="over rv" data-m="intro.over">${O.map((o,i)=>`<li>${E('b','intro.o'+i+'k',o[0])}${E('span','intro.o'+i+'v',o[1])}</li>`).join('')}</ol>
    </div></section>`},
  film:()=>`<section class="filmfull" data-slide="film" data-tex="${tex('film')}">${film(tex('film'),tx('intro.watch','Watch the performance extract'))}${E('p','intro.cap','Live performance extract, OBORO 2024. Water-paintings by Paloma Dawkins.','fcap')}</section>`,
  letter:()=>`<section class="screen" data-slide="letter" data-tex="${tex('letter')}">${T.letter.map((l,i)=>E('p','letter.'+i,l,'line rv '+(i%3===2?'r':''))).join('')}</section>`,
  river:()=>`<section class="scene river" data-slide="river" data-tex="${tex('river')}"><div class="stage">
    <div class="side">${E('b','river.t','Pictograms')}${E('span','river.d','Brushed by hand, drawing on the oldest forms of Chinese writing.')}</div>
-   <canvas id="rg" aria-hidden="true"></canvas>
+   <canvas id="rg" aria-hidden="true" data-m="river.glyph"></canvas>
    <div class="cap">${E('p','river.c0','the waters rise')}${E('p','river.c1','many hands dig channels')}${E('p','river.c2','the river finds its way home')}</div></div></section>`,
- step:(i,id)=>{const s=T.steps[i],r=i%2;return `<section class="screen" data-slide="${id}" data-tex="${tex(id)}"><div class="step rv ${r?'r':''}"><div class="ch hollow" aria-hidden="true">${s.zh}</div><div>${E('div',id+'.n',s.n,'n')}${E('h2',id+'.t',s.t)}${E('p',id+'.d',s.d)}</div></div></section>`},
+ step:(i,id)=>{const s=T.steps[i],r=i%2;return `<section class="screen" data-slide="${id}" data-tex="${tex(id)}"><div class="step rv ${r?'r':''}"><div class="ch hollow" aria-hidden="true" data-m="${id}.ch">${s.zh}</div><div>${E('div',id+'.n',s.n,'n')}${E('h2',id+'.t',s.t)}${E('p',id+'.d',s.d)}</div></div></section>`},
  square:()=>`<section class="scene square" data-slide="square" data-tex="${tex('square')}"><div class="stage">
-   <div class="board"><canvas id="lsq" aria-hidden="true"></canvas></div>
-   <div class="txt"><h2><span class="hollow">洛書</span>${esc(tx('sq.t','The Luoshu'))}</h2>
+   <div class="board" data-m="sq.board"><canvas id="lsq" aria-hidden="true"></canvas></div>
+   <div class="txt"><h2>${E('span','sq.zh','洛書','hollow')}${E('span','sq.t','The Luoshu')}</h2>
    ${L('sq.p0','In legend, while Yu was taming the flood, a turtle rose from the Luo river carrying a pattern of dots on its shell: the numbers one to nine set in a square, where every row, column and diagonal adds up to fifteen.')}
    ${L('sq.p1','The square became a map of balance: eight directions around a centre, the turning of the seasons, and in some traditions the nine regions Yu is said to have divided the land into.')}
    ${L('sq.p2','In Daoist ritual, the steps of Yu are walked through these nine palaces in the order of their numbers, to bring the body into line with heaven and earth.')}
    ${L('sq.p3','In the performance, the floor projection is this square. Walking it is the score.')}
-   <p class="sum mono">4 9 2 · 3 5 7 · 8 1 6 — every line makes 15</p></div></div></section>`,
+   ${E('p','sq.sum','4 9 2 · 3 5 7 · 8 1 6 — every line makes 15','sum mono')}</div></div></section>`,
  behind:()=>{const G=window.galleryList();
    return `<section class="behind" data-slide="behind" data-tex="${tex('behind')}"><div class="bgrid">
-   <div class="btext rv">${E('h2','bh.t','Behind the scenes')}
+   <div class="btext rv" data-m="bh.box">${E('h2','bh.t','Behind the scenes')}
     ${E('p','bh.p0','The images are made live. Paint is dropped into water on a tempered glass table, and a camera underneath films it and sends it straight to the projectors. Each image lasts a few seconds; nothing is pre-rendered, so every night the flood is different.')}
     ${E('p','bh.p1','Over the water-paintings come live composites of photographs of leaves and brushed pictograms.')}
     ${E('p','bh.p2','The room has a back projection and a square floor projection, the painting table at the side, the cello at the centre, and four speakers around the audience.')}</div>
-   <div class="gal rv">${G.map((k,i)=>pic(k,'(max-width:900px) 50vw, 40vw').replace('<div class="ph','<div data-gal="'+i+'" class="ph')).join('')}</div></div></section>`},
+   <div class="gal rv" data-m="bh.gal">${G.map((k,i)=>pic(k,'(max-width:900px) 50vw, 40vw').replace('<div class="ph','<div data-gal="'+i+'" class="ph')).join('')}</div></div></section>`},
  calm:()=>`<section class="calm" data-slide="calm" data-tex="${tex('calm')}"><div class="cgrid">
    <div class="rv">${E('h2','c.about','About')}${E('p','c.aboutd',T.about)}</div>
-   <div class="rv">${E('h2','c.ways','Ways to show it')}<ul>${T.formats.map((f,i)=>`<li>${E('b','c.f'+i+'k',f[0])}${E('span','c.f'+i+'v',f[1])}</li>`).join('')}</ul><h3>Recent steps</h3><ul>${T.news.map((f,i)=>`<li>${E('b','c.n'+i+'k',f[0])}${E('span','c.n'+i+'v',f[1])}</li>`).join('')}</ul></div>
-   <div class="rv">${E('h2','c.needs','What it needs')}${E('p','c.floor',T.tech.floor)}<h3>People</h3><ul>${T.tech.crew.map((x,i)=>`<li>${E('span','c.cr'+i,x)}</li>`).join('')}</ul><h3>We bring</h3><ul>${T.tech.bring.map((x,i)=>`<li>${E('span','c.br'+i,x)}</li>`).join('')}</ul><h3>The venue provides</h3><ul>${T.tech.need.map((x,i)=>`<li>${E('span','c.ne'+i,x)}</li>`).join('')}</ul></div></div>
-   <div class="bio rv"><div><h2 style="color:var(--ink)">Fili 周 Gibbons</h2>${E('p','c.bio',T.bio)}${E('p','c.ai',T.ai)}<p id="follow"></p></div><div><h2 style="color:var(--ink)">With</h2><ul>${T.credits.map((f,i)=>`<li>${E('b','c.cn'+i,f[1])}${E('span','c.cr2'+i,f[0])}</li>`).join('')}</ul></div></div></section>`
+   <div class="rv">${E('h2','c.ways','Ways to show it')}<ul>${T.formats.map((f,i)=>`<li>${E('b','c.f'+i+'k',f[0])}${E('span','c.f'+i+'v',f[1])}</li>`).join('')}</ul>${E('h3','c.newsh','Recent steps')}<ul>${T.news.map((f,i)=>`<li>${E('b','c.n'+i+'k',f[0])}${E('span','c.n'+i+'v',f[1])}</li>`).join('')}</ul></div>
+   <div class="rv">${E('h2','c.needs','What it needs')}${E('p','c.floor',T.tech.floor)}${E('h3','c.peopleh','People')}<ul>${T.tech.crew.map((x,i)=>`<li>${E('span','c.cr'+i,x)}</li>`).join('')}</ul>${E('h3','c.bringh','We bring')}<ul>${T.tech.bring.map((x,i)=>`<li>${E('span','c.br'+i,x)}</li>`).join('')}</ul>${E('h3','c.needh','The venue provides')}<ul>${T.tech.need.map((x,i)=>`<li>${E('span','c.ne'+i,x)}</li>`).join('')}</ul></div></div>
+   <div class="bio rv"><div>${E('h2','c.bioh','Fili 周 Gibbons')}${E('p','c.bio',T.bio)}${E('p','c.ai',T.ai)}<p id="follow"></p></div><div>${E('h2','c.withh','With')}<ul>${T.credits.map((f,i)=>`<li>${E('b','c.cn'+i,f[1])}${E('span','c.cr2'+i,f[0])}</li>`).join('')}</ul></div></div></section>`
 };
 
 let secs=[],pins={},glyphs={};
 window.build=function(){
-  const on=window.slideOrder().filter(id=>slideCfg(id,DEFS[id]).on);
-  $('#root').innerHTML=on.map(id=>id[0]==='s'&&id.length===2?R.step(+id[1],id):R[id]()).join('');
+  const ed=document.body.classList.contains('editing');
+  $('#root').innerHTML=window.slideOrder().map(id=>slideCfg(id,DEFS[id]).on?(id[0]==='s'&&id.length===2?R.step(+id[1],id):R[id]()):
+    ed?`<div class="ed-hidden"><span>Hidden: ${esc(DEFS[id].label)}</span><button type="button" data-show="${id}">Show</button></div>`:'').join('');
+  renderExtras();
   $('#follow')&&($('#follow').innerHTML=/^https:\/\//.test(C.follow)?`<a href="${esc(C.follow)}" target="_blank" rel="noopener">Follow what comes next</a>`:'');
   secs=$$('[data-slide]');
   secs.forEach((sec,k)=>{if(k>0)sec.dataset.edge=edgeOf(sec.dataset.slide);const nx=secs[k+1];if(nx)sec.dataset.out=edgeOf(nx.dataset.slide)});
@@ -243,8 +258,8 @@ window.build=function(){
   if($('#og'))glyphs.open=new Glyph($('#og'),{color:'#f3f0ea',mode:'loop',fps:9});
   if($('#rg'))glyphs.river=new Glyph($('#rg'),{color:'#f3f0ea',mode:'scroll'});
   pins={river:$('[data-slide=river]'),square:$('[data-slide=square]')};
-  if(document.body.classList.contains('editing'))setEditing(true);
-  reveal();sizeBoard();onScroll();
+  if(ed)setEditing(true,true);
+  reveal();sizeBoard();applyLayout();onScroll();
 };
 
 /* ---------- the Luoshu board in the square scene ---------- */
@@ -293,6 +308,7 @@ let lastW=innerWidth,rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=set
   if(Math.abs(innerWidth-lastW)>40){lastW=innerWidth;build()}else onScroll()},150)});
 
 applyVars();grain();build();loadFrames();loadFont();
+document.fonts&&document.fonts.ready.then(()=>applyLayout());
 Store.init(()=>{applyVars();build();loadFrames();loadFont()});
 statusLine();
 

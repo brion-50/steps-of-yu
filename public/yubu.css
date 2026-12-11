@@ -80,3 +80,27 @@ body.editing [data-slide]{position:relative}
 .ed-mv{top:14px;width:38px;height:36px;font-size:16px;padding:0}
 #yubu-menu legend{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%}
 #yubu-menu .mv{display:flex;gap:4px}#yubu-menu .mv button{min-height:32px;padding:0 10px;font-size:15px}
+/* section controls in edit mode */
+.ed-ctl{top:14px;left:14px;display:flex;gap:4px;padding:4px;border-radius:22px;background:#151412e6;box-shadow:0 4px 18px #0006}
+.ed-ctl button{font:13px system-ui,sans-serif;min-height:34px;min-width:34px;padding:0 12px;border:0;border-radius:18px;background:transparent;color:#ece7df;cursor:pointer}
+.ed-ctl button:hover{background:#ffffff1f}.ed-ctl [data-a=hide]:hover{background:#b8432f}
+/* the text toolbar */
+#ed-tb{position:fixed;z-index:97;display:none;flex-wrap:wrap;align-items:center;gap:4px;padding:6px;max-width:min(760px,calc(100vw - 16px));border-radius:14px;background:#151412f2;color:#ece7df;font:13px system-ui,sans-serif;box-shadow:0 10px 40px #000a}
+#ed-tb select,#ed-tb input[type=text]{font:13px system-ui;height:34px;padding:0 8px;border-radius:8px;border:1px solid #3a3733;background:#0e0d0c;color:inherit;max-width:170px}
+#ed-tb button{font:13px system-ui;min-height:34px;min-width:34px;padding:0 10px;border:0;border-radius:8px;background:#24221f;color:inherit;cursor:pointer}
+#ed-tb button:hover{background:#34312d}#ed-tb button[aria-pressed=true]{background:#ece7df;color:#151412}
+#ed-tb .danger:hover{background:#b8432f;color:#fff}
+#ed-tb .sz,#ed-tb .al,#ed-tb .savebox{display:inline-flex;gap:2px;align-items:center}#ed-tb .savebox[hidden]{display:none}
+#ed-tb .sz b{min-width:3.4em;text-align:center;font-weight:500}
+#ed-tb input[type=color]{width:34px;height:34px;padding:0;border:0;border-radius:8px;background:none;cursor:pointer}
+/* the move handle */
+#ed-hd{position:fixed;z-index:96;display:none;flex-direction:column;gap:3px}
+#ed-hd button{width:28px;height:28px;border:0;border-radius:8px;background:#151412ee;color:#ece7df;font:15px system-ui;cursor:grab;box-shadow:0 4px 14px #0007;touch-action:none}
+#ed-hd .rm{cursor:pointer}#ed-hd .rm:hover{background:#b8432f}
+body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
+body.editing [data-m]{outline:1px dashed #9fd3c766;outline-offset:6px}
+#yubu-menu .mini{min-height:26px;padding:0 8px;font-size:13px}
+#yubu-menu .vers{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+#yubu-menu .vers li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border:1px solid #3a3733;border-radius:8px}
+#yubu-menu .vers li span{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#yubu-menu .vers small{opacity:.6}
+#yubu-menu .vers button{min-height:32px;padding:0 10px}

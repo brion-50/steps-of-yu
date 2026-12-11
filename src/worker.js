@@ -6,8 +6,10 @@
 // everything else         the page from ./public
 const DAYS = 180;                       // how long a device stays logged in
 const BLOB_MAX = 8e6;                   // 8 MB per uploaded file
-const SEC = { 'referrer-policy': 'strict-origin-when-cross-origin', 'x-content-type-options': 'nosniff', 'x-frame-options': 'SAMEORIGIN' };
-const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...SEC, 'content-type': 'application/json', 'cache-control': 'no-store' } });
+// the page may be embedded in other websites (an iframe); the login page and saving may not
+const SEC = { 'referrer-policy': 'strict-origin-when-cross-origin', 'x-content-type-options': 'nosniff' };
+const NOFRAME = { 'x-frame-options': 'DENY', 'content-security-policy': "frame-ancestors 'none'" };
+const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...SEC, ...NOFRAME, 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const enc = new TextEncoder();
 const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
@@ -29,7 +31,7 @@ form{display:flex;flex-direction:column;gap:12px;width:min(320px,86vw);padding:2
 .g{font:44px serif;color:#9fd3c7;text-align:center}input,button{font:16px system-ui;padding:12px;border:1px solid #ffffff40;background:#0e1010;color:inherit;border-radius:6px}
 button{background:#f3f0ea;color:#070808;cursor:pointer}.m{color:#e6a08f;min-height:1em;font-size:13px}a{color:#9fd3c7;font-size:13px;text-align:center}</style></head><body>
 <form method="post" action="/login"><div class="g">禹</div><input type="password" name="pw" placeholder="password" autocomplete="current-password" autofocus required><button>log in to edit</button><div class="m">${msg || ''}</div><a href="/">back to the page</a></form></body></html>`,
-    { status, headers: { ...SEC, 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-store' } });
+    { status, headers: { ...SEC, ...NOFRAME, 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-store' } });
 }
 async function login(env, req) {
   if (!env.PASSWORD) return loginPage('No password is set yet. Add a PASSWORD secret in Cloudflare.', 503);
@@ -95,7 +97,16 @@ export default {
     }
     if (p.startsWith('/blob/')) return blobGet(env, p.slice(6));
     // the page: pictures are cached for 30 days, the pages themselves are checked each visit so pushes show at once
-    const r = await env.ASSETS.fetch(request), out = new Response(r.body, r);
+    let r = await env.ASSETS.fetch(request);
+    // link previews need full addresses for the share picture and the page itself
+    if ((r.headers.get('content-type') || '').includes('text/html')) {
+      const abs = (el, attr) => { const v = el.getAttribute(attr); if (v && v.startsWith('/')) el.setAttribute(attr, url.origin + v); };
+      r = new HTMLRewriter()
+        .on('meta[property="og:image"]', { element: el => abs(el, 'content') })
+        .on('head', { element: el => el.append(`<meta property="og:url" content="${url.origin}${p === '/index.html' ? '/' : p}"><link rel="canonical" href="${url.origin}${p === '/index.html' ? '/' : p}">`, { html: true }) })
+        .transform(r);
+    }
+    const out = new Response(r.body, r);
     Object.entries(SEC).forEach(([k, v]) => out.headers.set(k, v));
     out.headers.set('cache-control', p.startsWith('/img/') ? 'public, max-age=2592000' : 'public, max-age=0, must-revalidate');
     return out;
