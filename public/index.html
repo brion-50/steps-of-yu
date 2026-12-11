@@ -18,6 +18,9 @@
    LAYOUT full screens that scroll freely; a full-screen film; a gallery with one text box; a quiet colophon. */
 :root{--ink:#f3f0ea;--dim:#b9b4aa;--teal:#9fd3c7;--paper:#f2efe9;--paper-ink:#1d2433}
 html{background:#070808}html.paper-top{background:#f2efe9}
+/* paper above the top edge: what a bounce at the top shows, instead of the dark water behind */
+#topcap{position:absolute;left:0;right:0;top:-100vh;height:100vh;z-index:5;background:#f2efe9;pointer-events:none}
+html.water-top #topcap{background:#070808}
 body{background:#070808;color:var(--ink);font:300 17px/1.6 Inter,system-ui,sans-serif}
 .zh{font-family:"Noto Serif TC",serif}.mono{font:400 12.5px/1.45 "IBM Plex Mono",monospace;letter-spacing:.02em}
 .hollow{font-family:var(--zh-big);color:transparent;-webkit-text-stroke:1px var(--teal);font-weight:300}
@@ -54,6 +57,7 @@ main{position:relative;z-index:1}
 .opening .zh{font-weight:300;font-size:clamp(18px,2vw,24px);letter-spacing:1.2em;margin:0 0 1.4em 1.2em;color:var(--teal)}
 .opening p{max-width:34rem;margin:1em auto 0;text-shadow:0 1px 14px #000,0 0 40px #000a}
 </style>
+<div id="topcap" aria-hidden="true"></div>
 <canvas id="water" aria-hidden="true"></canvas>
 <div id="still" aria-hidden="true"></div>
 <div id="walk" title="Hold to open settings" aria-hidden="true"><canvas></canvas></div>
@@ -262,7 +266,7 @@ let hold;wk.addEventListener('pointerdown',()=>{hold=setTimeout(openMenu,800)});
 /* how far a section has travelled through the screen: 0 as it enters at the bottom, 1 as it leaves at the top */
 const pass=(el,a=.18,b=.78)=>{if(!el)return 0;const r=el.getBoundingClientRect();return clamp(((innerHeight-r.top)/(r.height+innerHeight)-a)/(b-a))};
 let raf=0;
-function onScroll(){raf=0;{const top=C.hero!=='water'&&!!$('.hero-p')&&scrollY<innerHeight*.6;document.documentElement.classList.toggle('paper-top',top);const tc=$('#tc');tc&&tc.setAttribute('content',top?'#f2efe9':'#070808')}
+function onScroll(){raf=0;{const top=C.hero!=='water'&&!!$('.hero-p')&&scrollY<innerHeight*.6;document.documentElement.classList.toggle('paper-top',top);document.documentElement.classList.toggle('water-top',C.hero==='water');const tc=$('#tc');tc&&tc.setAttribute('content',top?'#f2efe9':'#070808')}
   const H=document.documentElement.scrollHeight-innerHeight;drawWalk(clamp(scrollY/Math.max(1,H)));
   if(pins.river){const p=pass(pins.river);glyphs.river&&glyphs.river.set(p);$$('.river .cap p').forEach((e,i)=>e.classList.toggle('on',p>=i/3-.02&&p>.04))}
   if(pins.square)drawBoard(pass(pins.square,.2,.7));}
